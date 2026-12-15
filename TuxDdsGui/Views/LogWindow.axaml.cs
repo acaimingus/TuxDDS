@@ -13,7 +13,7 @@ public partial class LogWindow : Window
         // Load the log contents from the log file
         if (File.Exists(TuxLogger.LogFilePath))
         {
-            TbLogContent.Text = File.ReadAllText(TuxLogger.LogFilePath);
+            TbLogContent.Text = TuxLogger.ReadLogFile();
         }
     }
 }

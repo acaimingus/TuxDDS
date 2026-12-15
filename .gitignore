@@ -1,16 +1,39 @@
-# Exclude C/C++ build artifacts
+# Exclude C/C++ and CMake/vcpkg build artifacts
 lib/
 include/
 build/
+out/
+vcpkg_installed/
+CMakeUserPresets.json
+*.dll
+*.exe
+*.pdb
+*.lib
+*.exp
+*.ilk
+*.obj
+*.so
+*.a
+*.o
 
-# Exclude C# build artifacts
+# Exclude C# / .NET build and test artifacts
 bin/
 obj/
+TestResults/
 .dotnet_home/
 
-# Exclude editor config files
+# Exclude editor and Visual Studio config files
+.vs/
 .idea/
 .vscode/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Exclude OS-specific files
+Thumbs.db
+Desktop.ini

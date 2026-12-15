@@ -7,7 +7,15 @@
 
 #include <cstdint>
 
-#define EXPORT __attribute__((visibility("default")))
+#if defined(_WIN32)
+    #if defined(DirectXTexWrapper_EXPORTS)
+        #define EXPORT __declspec(dllexport)
+    #else
+        #define EXPORT __declspec(dllimport)
+    #endif
+#else
+    #define EXPORT __attribute__((visibility("default")))
+#endif
 
 #ifdef __cplusplus
 extern "C" {

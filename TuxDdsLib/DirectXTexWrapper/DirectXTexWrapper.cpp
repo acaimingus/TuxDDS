@@ -9,6 +9,7 @@
 #include "DirectXTexWrapper.hpp"
 
 #include <DirectXTex.h>
+#include <algorithm>
 #include <cstring>
 #include <string>
 #include <magic_enum/magic_enum.hpp>
@@ -42,10 +43,11 @@ EXPORT int ExtractDdsTextureInfo(const char *filePath, int *outWidth, int *outHe
         *outHeight = static_cast<int>(metadata.height);
 
         // Extract the format name using magic_enum
-        constexpr int bufferSize = 64;
+        constexpr size_t bufferSize = 64;
         const auto formatName = magic_enum::enum_name(metadata.format);
-        strncpy(outImageFormat, formatName.data(), bufferSize - 1);
-        outImageFormat[bufferSize - 1] = '\0';
+        const size_t copyLength = std::min(formatName.size(), bufferSize - 1);
+        std::memcpy(outImageFormat, formatName.data(), copyLength);
+        outImageFormat[copyLength] = '\0';
 
         // Extract the amount of bits needed per pixel and per color channel
         if (DirectX::IsCompressed(metadata.format)) {
@@ -117,8 +119,8 @@ EXPORT int ExtractDdsTextureData(const char *filePath, int rawBufferSize, int pr
 
             // Image might be in an exotic format not possible to display in the UI, generate a R8G8B8A8 version for the UI
             if (metadata.format != DXGI_FORMAT_R8G8B8A8_UNORM) {
-                // Convert the image to R8G8B8A8
-                HRESULT hr2 = DirectX::Convert(*rawImage, DXGI_FORMAT_R8G8B8A8_UNORM, DirectX::TEX_FILTER_DEFAULT,
+                // Convert the image to R8G8B8A8 using the cross-platform non-WIC path (avoids COM/WIC requirement on Windows)
+                HRESULT hr2 = DirectX::Convert(*rawImage, DXGI_FORMAT_R8G8B8A8_UNORM, DirectX::TEX_FILTER_FORCE_NON_WIC,
                                                DirectX::TEX_THRESHOLD_DEFAULT, previewScratchImage);
                 if (FAILED(hr2)) {
                     // Set output pointer to null on failure

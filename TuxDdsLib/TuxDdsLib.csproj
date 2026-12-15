@@ -4,21 +4,74 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+
+        <!-- Native DirectXTexWrapper build configuration -->
+        <BuildNativeWrapper Condition="'$(BuildNativeWrapper)' == ''">true</BuildNativeWrapper>
+        <SkipNativeTests Condition="'$(SkipNativeTests)' == ''">true</SkipNativeTests>
+        <ForceRebuildNative Condition="'$(ForceRebuildNative)' == ''">false</ForceRebuildNative>
+        <NativeConfiguration Condition="'$(NativeConfiguration)' == ''">Release</NativeConfiguration>
+
+        <_NativeLibWin>lib/win-x64/DirectXTexWrapper.dll</_NativeLibWin>
+        <_NativeLibLinux>lib/linux-x64/libDirectXTexWrapper.so</_NativeLibLinux>
+        <_NativeLibCurrent Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(_NativeLibWin)</_NativeLibCurrent>
+        <_NativeLibCurrent Condition="$([MSBuild]::IsOSPlatform('Linux'))">$(_NativeLibLinux)</_NativeLibCurrent>
     </PropertyGroup>
 
     <ItemGroup>
-        <Content Include="lib\libDirectXTexWrapper.so" Link="libDirectXTexWrapper.so">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </Content>
+        <_NativeWrapperInputs Include="DirectXTexWrapper/DirectXTexWrapper.cpp" />
+        <_NativeWrapperInputs Include="DirectXTexWrapper/DirectXTexWrapper.hpp" />
+        <_NativeWrapperInputs Include="DirectXTexWrapper/CMakeLists.txt" />
+        <_NativeWrapperInputs Include="DirectXTexWrapper/CMakePresets.json" />
+        <_NativeWrapperInputs Include="DirectXTexWrapper/vcpkg.json" />
     </ItemGroup>
 
     <ItemGroup>
-      <InternalsVisibleTo Include="TuxDdsTests" />
+        <InternalsVisibleTo Include="TuxDdsTests" />
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.10" />
-      <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.10" />
+        <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
     </ItemGroup>
-    
+
+    <Target Name="CleanNativeWrapperForRebuild"
+            BeforeTargets="BuildNativeDirectXTexWrapper"
+            Condition="'$(BuildNativeWrapper)' == 'true' And '$(ForceRebuildNative)' == 'true' And '$(DesignTimeBuild)' != 'true' And '$(_NativeLibCurrent)' != '' And Exists('$(_NativeLibCurrent)')">
+        <Delete Files="$(_NativeLibCurrent)" />
+    </Target>
+
+    <Target Name="BuildNativeDirectXTexWrapper"
+            BeforeTargets="AssignTargetPaths"
+            Condition="'$(BuildNativeWrapper)' == 'true' And '$(DesignTimeBuild)' != 'true' And '$(_NativeLibCurrent)' != ''"
+            Inputs="@(_NativeWrapperInputs)"
+            Outputs="$(_NativeLibCurrent)">
+        <PropertyGroup>
+            <_SkipTestsFlagWin Condition="'$(SkipNativeTests)' == 'true'">-SkipTests</_SkipTestsFlagWin>
+            <_SkipTestsFlagLinux Condition="'$(SkipNativeTests)' == 'true'">--skip-tests</_SkipTestsFlagLinux>
+        </PropertyGroup>
+
+        <Message Importance="high" Text="Building native DirectXTexWrapper library..." />
+
+        <Exec Condition="$([MSBuild]::IsOSPlatform('Windows'))"
+              Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\Scripts\build-native.ps1&quot; -Configuration $(NativeConfiguration) $(_SkipTestsFlagWin)" />
+
+        <Exec Condition="$([MSBuild]::IsOSPlatform('Linux'))"
+              Command="bash &quot;$(MSBuildProjectDirectory)/../Scripts/build-native.sh&quot; $(_SkipTestsFlagLinux)" />
+    </Target>
+
+    <Target Name="IncludeNativeDirectXTexWrapper"
+            BeforeTargets="AssignTargetPaths"
+            DependsOnTargets="BuildNativeDirectXTexWrapper">
+        <ItemGroup>
+            <Content Include="$(_NativeLibLinux)"
+                     Condition="Exists('$(_NativeLibLinux)') And ('$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('linux')))"
+                     Link="libDirectXTexWrapper.so"
+                     CopyToOutputDirectory="PreserveNewest" />
+            <Content Include="$(_NativeLibWin)"
+                     Condition="Exists('$(_NativeLibWin)') And ('$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win')))"
+                     Link="DirectXTexWrapper.dll"
+                     CopyToOutputDirectory="PreserveNewest" />
+        </ItemGroup>
+    </Target>
+
 </Project>

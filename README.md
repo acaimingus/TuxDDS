@@ -50,20 +50,24 @@ tuxdds batch -i <input-dir> -o <output-dir> [-f png|jpg] [-r] [-k] [-a <suffix> 
 - `-a`, `--append <suffix>`: Append `-<suffix>` to exported file names (`<filename>-<suffix>.<ext>`).
 - `-n`, `--rename`, `--batch-rename <name>`: Rename exported files sequentially (`<name>-1.<ext>`, `<name>-2.<ext>`, ...).
 
-## Running Unit Tests
+## Building & Running Unit Tests
 
-Run all .NET unit tests (`TuxDdsLib`, `TuxDdsCli`, and headless `TuxDdsGui` tests):
+`dotnet build` and `dotnet test` automatically build the native `DirectXTexWrapper` library for your current OS (Linux `.so` / Windows `.dll`) when it is missing or its C++ sources change (see [TuxDdsLib/DirectXTexWrapper/BUILD.md](TuxDdsLib/DirectXTexWrapper/BUILD.md) for prerequisites and MSBuild options):
 
 ```bash
 dotnet test TuxDDS.sln
 ```
 
-Build and run the C++ `DirectXTexWrapper` unit tests (requires `gtest` installed via `vcpkg`):
+To build the native wrapper standalone and also run the C++ unit tests (`ctest`):
 
 ```bash
-cmake -B TuxDdsLib/DirectXTexWrapper/build -S TuxDdsLib/DirectXTexWrapper -DCMAKE_TOOLCHAIN_FILE=$HOME/source/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-linux
-cmake --build TuxDdsLib/DirectXTexWrapper/build
-ctest --test-dir TuxDdsLib/DirectXTexWrapper/build --output-on-failure
+# Linux (builds libDirectXTexWrapper.so and runs C++ unit tests)
+./Scripts/build-native.sh
+```
+
+```powershell
+# Windows (builds DirectXTexWrapper.dll and runs C++ unit tests)
+.\Scripts\build-native.ps1
 ```
 
 ## Supported DDS Formats
