@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using TuxDdsGui.Controllers;
 using TuxDdsLib.Export;
 
@@ -12,6 +14,10 @@ public partial class BatchConvertWizardWindow : Window
 {
     private readonly BatchConvertWizardController _batchConvertWizardController;
     private readonly ILogger _logger;
+
+    public BatchConvertWizardWindow() : this(NullLogger.Instance)
+    {
+    }
 
     public BatchConvertWizardWindow(ILogger logger)
     {
@@ -31,6 +37,8 @@ public partial class BatchConvertWizardWindow : Window
         RbKeepName.IsCheckedChanged += (_, _) => EvaluatePropertyChanges();
         RbAppendName.IsCheckedChanged += (_, _) => EvaluatePropertyChanges();
         RbBatchRename.IsCheckedChanged += (_, _) => EvaluatePropertyChanges();
+
+        EvaluatePropertyChanges();
     }
 
     private void EvaluatePropertyChanges()
@@ -54,6 +62,64 @@ public partial class BatchConvertWizardWindow : Window
             SetAppendHint();
             SetBatchRenameHint();
         }
+        else
+        {
+            LblAppendNameHint.Content = string.Empty;
+            LblBatchRenameHint.Content = string.Empty;
+        }
+
+        UpdateValidationStatus();
+    }
+
+    private void UpdateValidationStatus()
+    {
+        if (string.IsNullOrWhiteSpace(TbInputFolder.Text) || string.IsNullOrWhiteSpace(TbOutputFolder.Text))
+        {
+            TbValidationStatus.Text = "Select both an input folder and an output folder.";
+            TbValidationStatus.Foreground = GetThemeBrush("ClassicTextMuted", Brushes.Gray);
+            return;
+        }
+
+        if (!Directory.Exists(TbInputFolder.Text))
+        {
+            TbValidationStatus.Text = "Input folder does not exist.";
+            TbValidationStatus.Foreground = GetThemeBrush("ClassicDanger", Brushes.IndianRed);
+            return;
+        }
+
+        if (!Directory.Exists(TbOutputFolder.Text))
+        {
+            TbValidationStatus.Text = "Output folder does not exist.";
+            TbValidationStatus.Foreground = GetThemeBrush("ClassicDanger", Brushes.IndianRed);
+            return;
+        }
+
+        if (RbAppendName.IsChecked == true && string.IsNullOrWhiteSpace(TbAppendName.Text))
+        {
+            TbValidationStatus.Text = "Enter a suffix to append to converted file names.";
+            TbValidationStatus.Foreground = GetThemeBrush("ClassicAccent", Brushes.Gold);
+            return;
+        }
+
+        if (RbBatchRename.IsChecked == true && string.IsNullOrWhiteSpace(TbBatchRename.Text))
+        {
+            TbValidationStatus.Text = "Enter a base name for sequential batch renaming.";
+            TbValidationStatus.Foreground = GetThemeBrush("ClassicAccent", Brushes.Gold);
+            return;
+        }
+
+        TbValidationStatus.Text = "Ready to batch convert.";
+        TbValidationStatus.Foreground = GetThemeBrush("ClassicSuccess", Brushes.LightGreen);
+    }
+
+    private IBrush GetThemeBrush(string key, IBrush fallback)
+    {
+        if (this.TryFindResource(key, ActualThemeVariant, out var resource) && resource is IBrush brush)
+        {
+            return brush;
+        }
+
+        return fallback;
     }
 
     private async void BtnSelectInputFolderClicked(object? sender, RoutedEventArgs e)
@@ -81,14 +147,19 @@ public partial class BatchConvertWizardWindow : Window
         }
     }
 
-    private async void BtnConvertClicked(object? sender, RoutedEventArgs e)
+    private void BtnCancelClicked(object? sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void BtnConvertClicked(object? sender, RoutedEventArgs e)
     {
         try
         {
             // Get the values of the checkboxes
             var recursive = ChkRecursive.IsChecked == true;
             var keepFolders = ChkKeepFolders.IsChecked == true;
-            
+
             // Check if the selected output format is a valid enum
             if (CbOutputFormats.SelectedItem is ExportFormats selectedFormat)
             {
@@ -96,7 +167,7 @@ public partial class BatchConvertWizardWindow : Window
                 if (TbInputFolder.Text != null && TbOutputFolder.Text != null)
                 {
                     _logger.LogInformation("Starting the batch conversion...");
-                    
+
                     // Determine the selected naming strategy and string
                     var namingStrategy = NamingStrategies.KeepName;
                     string? namingString = null;
@@ -195,13 +266,29 @@ public partial class BatchConvertWizardWindow : Window
         return ValidatePaths() && RbBatchRename.IsChecked == true;
     }
 
+    private string GetNormalizedOutputPrefix()
+    {
+        var folder = TbOutputFolder.Text ?? string.Empty;
+        if (string.IsNullOrEmpty(folder)) return string.Empty;
+        return folder.EndsWith(Path.DirectorySeparatorChar) || folder.EndsWith(Path.AltDirectorySeparatorChar)
+            ? folder
+            : folder + Path.DirectorySeparatorChar;
+    }
+
+    private string GetSelectedExtension()
+    {
+        return CbOutputFormats.SelectedItem is ExportFormats format
+            ? format.ToString().ToLowerInvariant()
+            : "png";
+    }
+
     /// <summary>
     /// Method for setting the example file path when using the append naming strategy
     /// </summary>
     private void SetAppendHint()
     {
         LblAppendNameHint.Content =
-            $"{TbOutputFolder.Text}{{FILENAME}}-{TbAppendName.Text}.{CbOutputFormats.Text!.ToLower()}";
+            $"Preview: {GetNormalizedOutputPrefix()}{{FILENAME}}-{TbAppendName.Text}.{GetSelectedExtension()}";
     }
 
     /// <summary>
@@ -209,7 +296,8 @@ public partial class BatchConvertWizardWindow : Window
     /// </summary>
     private void SetBatchRenameHint()
     {
-        LblBatchRenameHint.Content = $"{TbOutputFolder.Text}{TbBatchRename.Text}-1.{CbOutputFormats.Text!.ToLower()}";
+        LblBatchRenameHint.Content =
+            $"Preview: {GetNormalizedOutputPrefix()}{TbBatchRename.Text}-1.{GetSelectedExtension()}";
     }
 
     /// <summary>

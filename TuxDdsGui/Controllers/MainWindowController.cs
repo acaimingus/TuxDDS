@@ -30,11 +30,20 @@ public class MainWindowController
     }
 
     /// <summary>
-    /// Method for handling the request to open a DDS image texture.
+    /// Gets the currently loaded DDS texture, if any.
+    /// </summary>
+    public DdsTexture? LoadedTexture => _loadedDdsImageTexture;
+
+    /// <summary>
+    /// Method for handling the request to open a DDS image texture via file picker.
     /// </summary>
     /// <param name="displayCallback">Display callback to hand over the image to display to the UI</param>
     /// <param name="titleCallback">Title callback to set the window title to the loaded image path</param>
-    public async Task OpenDdsImage(Action<WriteableBitmap> displayCallback, Action<string> titleCallback)
+    /// <param name="metadataCallback">Optional callback to update texture metadata displays</param>
+    public async Task OpenDdsImage(
+        Action<WriteableBitmap> displayCallback,
+        Action<string> titleCallback,
+        Action<DdsTexture>? metadataCallback = null)
     {
         // Create a file chooser dialog
         var topLevel = TopLevel.GetTopLevel(_mainWindow);
@@ -58,38 +67,64 @@ public class MainWindowController
         {
             // Get the selected file
             var selectedFile = files[0].TryGetLocalPath();
-
-            // Safety check if there is a selected DDS file
-            if (selectedFile == null || !selectedFile.EndsWith(".dds", StringComparison.OrdinalIgnoreCase))
+            if (selectedFile == null)
             {
                 _logger.LogInformation("No DDS image selected.");
                 return;
             }
 
-            // Load the specified image texture
-            _loadedDdsImageTexture = DdsLoader.LoadDdsTexture(selectedFile, _logger);
-            
-            if (_loadedDdsImageTexture == null) return;
-
-            // Create a WriteableBitmap for the DDS texture
-            var writeableBitmap = new WriteableBitmap(
-                new PixelSize(_loadedDdsImageTexture.Width, _loadedDdsImageTexture.Height),
-                new Vector(96, 96),
-                PixelFormat.Rgba8888,
-                AlphaFormat.Unpremul);
-
-            using (var lockedFrameBuffer = writeableBitmap.Lock())
-            {
-                Marshal.Copy(_loadedDdsImageTexture.PreviewImageData, 0, lockedFrameBuffer.Address,
-                    _loadedDdsImageTexture.PreviewImageData.Length);
-            }
-
-            // Use the display callback to display the image
-            displayCallback(writeableBitmap);
-
-            // Use the title callback to change the window title
-            titleCallback(_loadedDdsImageTexture.FileName);
+            LoadDdsFile(selectedFile, displayCallback, titleCallback, metadataCallback);
         }
+    }
+
+    /// <summary>
+    /// Loads a DDS texture directly from a local file path (used by both the file picker and drag-and-drop).
+    /// </summary>
+    public bool LoadDdsFile(
+        string selectedFile,
+        Action<WriteableBitmap> displayCallback,
+        Action<string> titleCallback,
+        Action<DdsTexture>? metadataCallback = null)
+    {
+        // Safety check if there is a selected DDS file
+        if (string.IsNullOrWhiteSpace(selectedFile) ||
+            !selectedFile.EndsWith(".dds", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogWarning("Unsupported file '{FilePath}'. Please select or drop a .dds image.", selectedFile);
+            return false;
+        }
+
+        // Load the specified image texture
+        var loadedTexture = DdsLoader.LoadDdsTexture(selectedFile, _logger);
+        if (loadedTexture == null)
+        {
+            return false;
+        }
+
+        _loadedDdsImageTexture = loadedTexture;
+
+        // Create a WriteableBitmap for the DDS texture
+        var writeableBitmap = new WriteableBitmap(
+            new PixelSize(_loadedDdsImageTexture.Width, _loadedDdsImageTexture.Height),
+            new Vector(96, 96),
+            PixelFormat.Rgba8888,
+            AlphaFormat.Unpremul);
+
+        using (var lockedFrameBuffer = writeableBitmap.Lock())
+        {
+            Marshal.Copy(_loadedDdsImageTexture.PreviewImageData, 0, lockedFrameBuffer.Address,
+                _loadedDdsImageTexture.PreviewImageData.Length);
+        }
+
+        // Use the display callback to display the image
+        displayCallback(writeableBitmap);
+
+        // Use the title callback to change the window title
+        titleCallback(_loadedDdsImageTexture.FileName);
+
+        // Notify metadata observers
+        metadataCallback?.Invoke(_loadedDdsImageTexture);
+        return true;
     }
     
     /// <summary>
@@ -112,13 +147,14 @@ public class MainWindowController
         var topLevel = TopLevel.GetTopLevel(_mainWindow);
         var file = await topLevel?.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = $"TuxDDS - Export to {exportFormat.ToString()}",
+            Title = $"TuxDDS - Export to {exportFormat}",
             SuggestedStartLocation = await topLevel.StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Desktop),
+            SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(_loadedDdsImageTexture.FileName),
             DefaultExtension = extension,
             ShowOverwritePrompt = true,
             FileTypeChoices =
             [
-                new FilePickerFileType($"{exportFormat.ToString()} Image")
+                new FilePickerFileType($"{exportFormat} Image")
                 {
                     Patterns = [$"*{extension}"]
                 }

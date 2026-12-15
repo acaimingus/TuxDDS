@@ -1,12 +1,16 @@
 using System;
+using System.Globalization;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using Microsoft.Extensions.Logging;
 using TuxDdsGui.Controllers;
+using TuxDDSLib.Dds;
 using TuxDdsLib.Export;
 using TuxDdsLib.Logging;
 
@@ -17,6 +21,9 @@ namespace TuxDdsGui.Views;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private const double MinZoom = 0.1;
+    private const double MaxZoom = 50.0;
+
     /// <summary>
     /// Controller for this view class
     /// </summary>
@@ -26,11 +33,15 @@ public partial class MainWindow : Window
 
     private readonly ScaleTransform _imgScaleTransform = new(1.0, 1.0);
     private readonly TranslateTransform _imgTranslateTransform = new(0, 0);
+    private readonly IBrush _checkerboardBrush;
+    private readonly IBrush _darkCanvasBrush = new SolidColorBrush(Color.Parse("#181B16"));
+    private readonly IBrush _lightCanvasBrush = new SolidColorBrush(Color.Parse("#E6EAE1"));
+
     private double _zoomFactor = 1.0;
     private Vector _panPosition = new(0, 0);
     private Point _lastPointerPosition;
     private bool _isPanning;
-    
+
     /// <summary>
     /// Constructor
     /// </summary>
@@ -38,10 +49,18 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        _checkerboardBrush = CreateCheckerboardBrush();
+        ImgBorder.Background = _checkerboardBrush;
+
         var transformGroup = new TransformGroup();
         transformGroup.Children.Add(_imgScaleTransform);
         transformGroup.Children.Add(_imgTranslateTransform);
         ImgBorder.RenderTransform = transformGroup;
+
+        // Register drag-and-drop handlers for dropping .dds files anywhere on the window
+        AddHandler(DragDrop.DragOverEvent, OnWindowDragOver);
+        AddHandler(DragDrop.DragLeaveEvent, OnWindowDragLeave);
+        AddHandler(DragDrop.DropEvent, OnWindowDrop);
 
         // Create the logger
         _loggerFactory = LoggerFactory.Create(builder =>
@@ -49,12 +68,39 @@ public partial class MainWindow : Window
             builder.AddProvider(new TuxLoggerProvider(UpdateApplicationStatus));
         });
         _logger = _loggerFactory.CreateLogger<MainWindowController>();
-        
+
         // Set the controller for this view and give it a logger
         _mainWindowController = new MainWindowController(this, _logger);
-        
+
         // Log the first message
         _logger.LogInformation("Welcome to TuxDDS!");
+    }
+
+    private static DrawingBrush CreateCheckerboardBrush()
+    {
+        var group = new DrawingGroup();
+        group.Children.Add(new GeometryDrawing
+        {
+            Brush = new SolidColorBrush(Color.Parse("#C4CABF")),
+            Geometry = Geometry.Parse("M 0,0 L 20,0 L 20,20 L 0,20 Z")
+        });
+        group.Children.Add(new GeometryDrawing
+        {
+            Brush = new SolidColorBrush(Color.Parse("#949C8D")),
+            Geometry = Geometry.Parse("M 0,0 L 10,0 L 10,10 L 0,10 Z")
+        });
+        group.Children.Add(new GeometryDrawing
+        {
+            Brush = new SolidColorBrush(Color.Parse("#949C8D")),
+            Geometry = Geometry.Parse("M 10,10 L 20,10 L 20,20 L 10,20 Z")
+        });
+
+        return new DrawingBrush
+        {
+            TileMode = TileMode.Tile,
+            DestinationRect = new RelativeRect(0, 0, 20, 20, RelativeUnit.Absolute),
+            Drawing = group
+        };
     }
 
     /// <summary>
@@ -84,34 +130,111 @@ public partial class MainWindow : Window
         ImgDdsTexture.Source = writeableBitmap;
         ResetZoomAndScroll();
         ToggleNoImage(false);
+
+        // Fallback dimensions readout when called directly without full DdsTexture metadata
+        if (_mainWindowController.LoadedTexture == null)
+        {
+            TbMetaDimensions.Text = $"{writeableBitmap.PixelSize.Width} x {writeableBitmap.PixelSize.Height} px";
+        }
     }
-    
+
+    /// <summary>
+    /// Updates the multi-pane status bar with metadata from the loaded DDS texture.
+    /// </summary>
+    internal void UpdateTextureMetadata(DdsTexture texture)
+    {
+        TbMetaFormat.Text = texture.ImageFormat;
+        TbMetaDimensions.Text = $"{texture.Width} x {texture.Height} px";
+        TbMetaDepth.Text = $"{texture.BitsPerPixel} bpp / {texture.BitsPerColor} bpc";
+    }
+
+    /// <summary>
+    /// Loads a DDS texture directly from a local file path (used by drag-and-drop and tests).
+    /// </summary>
+    internal bool LoadDdsFromPath(string filePath)
+    {
+        return _mainWindowController.LoadDdsFile(filePath, DisplayDdsImage, SetWindowTitle, UpdateTextureMetadata);
+    }
+
     /// <summary>
     /// Helper method for managing if an image is present or not
     /// </summary>
     /// <param name="toggle">Is there currently no image?</param>
     private void ToggleNoImage(bool toggle)
     {
-        if (toggle)
+        NoImagePanel.IsVisible = toggle;
+        LblNoImage.IsVisible = toggle;
+
+        var hasImage = !toggle;
+        ImgBorder.IsVisible = hasImage;
+        ZoomFactorBadge.IsVisible = hasImage;
+        TbZoomFactor.IsVisible = hasImage;
+        ControlHintBadge.IsVisible = hasImage;
+        TbControlHint.IsVisible = hasImage;
+
+        BtnExportPng.IsEnabled = hasImage;
+        BtnExportJpg.IsEnabled = hasImage;
+        BtnZoomIn.IsEnabled = hasImage;
+        BtnZoomOut.IsEnabled = hasImage;
+        BtnZoomReset.IsEnabled = hasImage;
+        BtnZoomFit.IsEnabled = hasImage;
+
+        if (!hasImage)
         {
-            LblNoImage.IsVisible = true;
-            ImgBorder.IsVisible = false;
-            TbControlHint.IsVisible = false;
-            TbZoomFactor.IsVisible = false;
-        }
-        else
-        {
-            LblNoImage.IsVisible = false;
-            ImgBorder.IsVisible = true;
-            TbControlHint.IsVisible = true;
-            TbZoomFactor.IsVisible = true;
+            TbMetaFormat.Text = "—";
+            TbMetaDimensions.Text = "—";
+            TbMetaDepth.Text = "—";
+            TbMetaZoom.Text = "—";
         }
     }
 
     private void UpdateZoomText(double zoomValue)
     {
         var truncated = Math.Round(zoomValue, 1, MidpointRounding.ToZero);
-        TbZoomFactor.Text = $"Zoom: x{truncated}";
+        TbZoomFactor.Text = string.Create(CultureInfo.InvariantCulture, $"Zoom: x{truncated:0.0}");
+        TbMetaZoom.Text = $"{Math.Round(zoomValue * 100)}%";
+    }
+
+    private void ApplyTransform()
+    {
+        _imgScaleTransform.ScaleX = _zoomFactor;
+        _imgScaleTransform.ScaleY = _zoomFactor;
+        _imgTranslateTransform.X = _panPosition.X;
+        _imgTranslateTransform.Y = _panPosition.Y;
+        UpdateZoomText(_zoomFactor);
+    }
+
+    private void ZoomByFactor(double factor)
+    {
+        if (!ImgBorder.IsVisible) return;
+
+        var newZoom = Math.Clamp(_zoomFactor * factor, MinZoom, MaxZoom);
+        if (Math.Abs(newZoom - _zoomFactor) < 0.001) return;
+
+        _zoomFactor = newZoom;
+        ApplyTransform();
+    }
+
+    private void FitImageToViewport()
+    {
+        if (!ImgBorder.IsVisible || ImgDdsTexture.Source is not Bitmap bitmap) return;
+
+        var viewportWidth = SvPreview.Bounds.Width;
+        var viewportHeight = SvPreview.Bounds.Height;
+        if (viewportWidth <= 20 || viewportHeight <= 20) return;
+
+        var imgWidth = bitmap.PixelSize.Width;
+        var imgHeight = bitmap.PixelSize.Height;
+        if (imgWidth <= 0 || imgHeight <= 0) return;
+
+        const double padding = 32.0;
+        var scaleX = (viewportWidth - padding) / imgWidth;
+        var scaleY = (viewportHeight - padding) / imgHeight;
+        var fitZoom = Math.Clamp(Math.Min(scaleX, scaleY), MinZoom, MaxZoom);
+
+        _zoomFactor = fitZoom;
+        _panPosition = new Vector(0, 0);
+        ApplyTransform();
     }
 
     /// <summary>
@@ -123,7 +246,7 @@ public partial class MainWindow : Window
 
         var zoomDelta = e.Delta.Y > 0 ? 1.15 : (1.0 / 1.15);
         var oldZoom = _zoomFactor;
-        var newZoom = Math.Clamp(_zoomFactor * zoomDelta, 0.1, 50.0);
+        var newZoom = Math.Clamp(_zoomFactor * zoomDelta, MinZoom, MaxZoom);
 
         if (Math.Abs(newZoom - oldZoom) < 0.001) return;
 
@@ -135,13 +258,8 @@ public partial class MainWindow : Window
             mousePos.Y - (mousePos.Y - _panPosition.Y) * scaleRatio
         );
 
-        UpdateZoomText(newZoom);
-        
         _zoomFactor = newZoom;
-        _imgScaleTransform.ScaleX = _zoomFactor;
-        _imgScaleTransform.ScaleY = _zoomFactor;
-        _imgTranslateTransform.X = _panPosition.X;
-        _imgTranslateTransform.Y = _panPosition.Y;
+        ApplyTransform();
 
         e.Handled = true;
     }
@@ -211,24 +329,138 @@ public partial class MainWindow : Window
     private void ResetZoomAndScroll()
     {
         _zoomFactor = 1.0;
-        UpdateZoomText(_zoomFactor);
         _panPosition = new Vector(0, 0);
-        _imgScaleTransform.ScaleX = 1.0;
-        _imgScaleTransform.ScaleY = 1.0;
-        _imgTranslateTransform.X = 0;
-        _imgTranslateTransform.Y = 0;
+        ApplyTransform();
     }
 
     /// <summary>
-    /// Event handler for when the "Open" menu item is selected
+    /// Keyboard shortcuts for fast inspection without leaving the keyboard.
     /// </summary>
-    /// <param name="sender">Event sender</param>
-    /// <param name="eventArgs">Event arguments</param>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled) return;
+
+        if (e.KeyModifiers == KeyModifiers.Control)
+        {
+            switch (e.Key)
+            {
+                case Key.O:
+                    OnMiOpenDdsImageClick(this, new RoutedEventArgs());
+                    e.Handled = true;
+                    break;
+                case Key.B:
+                    OnMiBatchConvertClick(this, new RoutedEventArgs());
+                    e.Handled = true;
+                    break;
+                case Key.L:
+                    OnMiLogClick(this, new RoutedEventArgs());
+                    e.Handled = true;
+                    break;
+                case Key.D0:
+                case Key.NumPad0:
+                    ResetZoomAndScroll();
+                    e.Handled = true;
+                    break;
+            }
+        }
+        else if (e.KeyModifiers == KeyModifiers.None)
+        {
+            switch (e.Key)
+            {
+                case Key.OemPlus:
+                case Key.Add:
+                    ZoomByFactor(1.25);
+                    e.Handled = true;
+                    break;
+                case Key.OemMinus:
+                case Key.Subtract:
+                    ZoomByFactor(1.0 / 1.25);
+                    e.Handled = true;
+                    break;
+                case Key.F:
+                    FitImageToViewport();
+                    e.Handled = true;
+                    break;
+                case Key.F1:
+                    OnMiAboutClick(this, new RoutedEventArgs());
+                    e.Handled = true;
+                    break;
+            }
+        }
+    }
+
+    // =========================================================================
+    // Drag & Drop Support
+    // =========================================================================
+
+    private void OnWindowDragOver(object? sender, DragEventArgs e)
+    {
+        var files = e.DataTransfer.TryGetFiles();
+        var hasFiles = files != null && files.Length > 0;
+
+        if (hasFiles)
+        {
+            e.DragEffects = DragDropEffects.Copy;
+            DropOverlay.IsVisible = true;
+        }
+        else
+        {
+            e.DragEffects = DragDropEffects.None;
+            DropOverlay.IsVisible = false;
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnWindowDragLeave(object? sender, DragEventArgs e)
+    {
+        DropOverlay.IsVisible = false;
+    }
+
+    private void OnWindowDrop(object? sender, DragEventArgs e)
+    {
+        DropOverlay.IsVisible = false;
+
+        try
+        {
+            var files = e.DataTransfer.TryGetFiles();
+            var localPaths = files?
+                .Select(item => item.TryGetLocalPath())
+                .Where(path => !string.IsNullOrWhiteSpace(path))
+                .Cast<string>()
+                .ToList();
+
+            if (localPaths == null || localPaths.Count == 0)
+            {
+                return;
+            }
+
+            // Prefer the first .dds file if multiple files were dropped; otherwise warn on the first path
+            var targetPath = localPaths.FirstOrDefault(p => p.EndsWith(".dds", StringComparison.OrdinalIgnoreCase))
+                             ?? localPaths[0];
+
+            LoadDdsFromPath(targetPath);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError("{ExceptionMessage}", exception.Message);
+        }
+        finally
+        {
+            e.Handled = true;
+        }
+    }
+
+    // =========================================================================
+    // Menu & Toolbar Handlers
+    // =========================================================================
+
     private async void OnMiOpenDdsImageClick(object? sender, RoutedEventArgs eventArgs)
     {
         try
         {
-            await _mainWindowController.OpenDdsImage(DisplayDdsImage, SetWindowTitle);
+            await _mainWindowController.OpenDdsImage(DisplayDdsImage, SetWindowTitle, UpdateTextureMetadata);
         }
         catch (Exception exception)
         {
@@ -236,11 +468,6 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>
-    /// Event handler for clicking the Export to PNG option in the top menu
-    /// </summary>
-    /// <param name="sender">Event sender</param>
-    /// <param name="eventArgs">Event arguments</param>
     private async void OnMiExportToPngClick(object? sender, RoutedEventArgs eventArgs)
     {
         try
@@ -252,12 +479,7 @@ public partial class MainWindow : Window
             _logger.LogError("{ExceptionMessage}", exception.Message);
         }
     }
-    
-    /// <summary>
-    /// Event handler for clicking the Export to JPG option in the top menu
-    /// </summary>
-    /// <param name="sender">Event sender</param>
-    /// <param name="eventArgs">Event arguments</param>
+
     private async void OnMiExportToJpgClick(object? sender, RoutedEventArgs eventArgs)
     {
         try
@@ -269,12 +491,46 @@ public partial class MainWindow : Window
             _logger.LogError("{ExceptionMessage}", exception.Message);
         }
     }
-    
-    /// <summary>
-    /// Event handler for clicking the batch convert wizard option in the top menu
-    /// </summary>
-    /// <param name="sender">Event sender</param>
-    /// <param name="eventArgs">Event arguments</param>
+
+    private void OnMiExitClick(object? sender, RoutedEventArgs eventArgs)
+    {
+        Close();
+    }
+
+    private void OnZoomInClick(object? sender, RoutedEventArgs e) => ZoomByFactor(1.25);
+
+    private void OnZoomOutClick(object? sender, RoutedEventArgs e) => ZoomByFactor(1.0 / 1.25);
+
+    private void OnZoomResetClick(object? sender, RoutedEventArgs e) => ResetZoomAndScroll();
+
+    private void OnZoomFitClick(object? sender, RoutedEventArgs e) => FitImageToViewport();
+
+    private void SetPreviewBackground(IBrush brush, bool isChecker, bool isDark, bool isLight)
+    {
+        ImgBorder.Background = brush;
+        TgBgChecker.IsChecked = isChecker;
+        TgBgDark.IsChecked = isDark;
+        TgBgLight.IsChecked = isLight;
+    }
+
+    private void OnBgCheckerClick(object? sender, RoutedEventArgs e)
+        => SetPreviewBackground(_checkerboardBrush, true, false, false);
+
+    private void OnBgDarkClick(object? sender, RoutedEventArgs e)
+        => SetPreviewBackground(_darkCanvasBrush, false, true, false);
+
+    private void OnBgLightClick(object? sender, RoutedEventArgs e)
+        => SetPreviewBackground(_lightCanvasBrush, false, false, true);
+
+    private void OnPixelatedToggleClick(object? sender, RoutedEventArgs e)
+    {
+        var mode = TgPixelated.IsChecked == true
+            ? BitmapInterpolationMode.None
+            : BitmapInterpolationMode.HighQuality;
+        RenderOptions.SetBitmapInterpolationMode(ImgDdsTexture, mode);
+        ImgDdsTexture.InvalidateVisual();
+    }
+
     private async void OnMiBatchConvertClick(object? sender, RoutedEventArgs eventArgs)
     {
         try
@@ -293,5 +549,18 @@ public partial class MainWindow : Window
     {
         var logWindow = new LogWindow();
         logWindow.Show(this);
+    }
+
+    private async void OnMiAboutClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var aboutWindow = new AboutWindow();
+            await aboutWindow.ShowDialog(this);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError("{ExceptionMessage}", exception.Message);
+        }
     }
 }

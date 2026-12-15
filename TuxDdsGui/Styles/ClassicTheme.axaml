@@ -1,0 +1,654 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!-- ================================================================
+             Classic Olive & Gold Beveled Color Palette
+             ================================================================ -->
+        <Color x:Key="ClassicBgColor">#4C5844</Color>
+        <Color x:Key="ClassicBgRaisedColor">#515E49</Color>
+        <Color x:Key="ClassicBgHoverColor">#5C6B52</Color>
+        <Color x:Key="ClassicBgPressedColor">#3E4637</Color>
+        <Color x:Key="ClassicBgDarkColor">#3E4637</Color>
+        <Color x:Key="ClassicBgDeepestColor">#2B3027</Color>
+        <Color x:Key="ClassicBorderLightColor">#889180</Color>
+        <Color x:Key="ClassicBorderDarkColor">#282E22</Color>
+        <Color x:Key="ClassicGrooveLightColor">#6E7866</Color>
+        <Color x:Key="ClassicGrooveDarkColor">#2D3427</Color>
+        <Color x:Key="ClassicTextColor">#D8DED3</Color>
+        <Color x:Key="ClassicTextBrightColor">#FFFFFF</Color>
+        <Color x:Key="ClassicTextMutedColor">#A0AA95</Color>
+        <Color x:Key="ClassicTextDisabledColor">#75806F</Color>
+        <Color x:Key="ClassicAccentColor">#C4B550</Color>
+        <Color x:Key="ClassicAccentHoverColor">#D6C762</Color>
+        <Color x:Key="ClassicAccentDarkColor">#958831</Color>
+        <Color x:Key="ClassicDangerColor">#D97366</Color>
+        <Color x:Key="ClassicSuccessColor">#9BC46A</Color>
+
+        <SolidColorBrush x:Key="ClassicBg" Color="{StaticResource ClassicBgColor}" />
+        <SolidColorBrush x:Key="ClassicBgRaised" Color="{StaticResource ClassicBgRaisedColor}" />
+        <SolidColorBrush x:Key="ClassicBgHover" Color="{StaticResource ClassicBgHoverColor}" />
+        <SolidColorBrush x:Key="ClassicBgPressed" Color="{StaticResource ClassicBgPressedColor}" />
+        <SolidColorBrush x:Key="ClassicBgDark" Color="{StaticResource ClassicBgDarkColor}" />
+        <SolidColorBrush x:Key="ClassicBgDeepest" Color="{StaticResource ClassicBgDeepestColor}" />
+        <SolidColorBrush x:Key="ClassicBorderLight" Color="{StaticResource ClassicBorderLightColor}" />
+        <SolidColorBrush x:Key="ClassicBorderDark" Color="{StaticResource ClassicBorderDarkColor}" />
+        <SolidColorBrush x:Key="ClassicGrooveLight" Color="{StaticResource ClassicGrooveLightColor}" />
+        <SolidColorBrush x:Key="ClassicGrooveDark" Color="{StaticResource ClassicGrooveDarkColor}" />
+        <SolidColorBrush x:Key="ClassicText" Color="{StaticResource ClassicTextColor}" />
+        <SolidColorBrush x:Key="ClassicTextBright" Color="{StaticResource ClassicTextBrightColor}" />
+        <SolidColorBrush x:Key="ClassicTextMuted" Color="{StaticResource ClassicTextMutedColor}" />
+        <SolidColorBrush x:Key="ClassicTextDisabled" Color="{StaticResource ClassicTextDisabledColor}" />
+        <SolidColorBrush x:Key="ClassicAccent" Color="{StaticResource ClassicAccentColor}" />
+        <SolidColorBrush x:Key="ClassicAccentHover" Color="{StaticResource ClassicAccentHoverColor}" />
+        <SolidColorBrush x:Key="ClassicAccentDark" Color="{StaticResource ClassicAccentDarkColor}" />
+        <SolidColorBrush x:Key="ClassicDanger" Color="{StaticResource ClassicDangerColor}" />
+        <SolidColorBrush x:Key="ClassicSuccess" Color="{StaticResource ClassicSuccessColor}" />
+
+        <!-- Override Fluent base tokens so popups, tooltips, and menus blend seamlessly -->
+        <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="{StaticResource ClassicBgColor}" />
+        <SolidColorBrush x:Key="SystemControlBackgroundChromeMediumLowBrush" Color="{StaticResource ClassicBgColor}" />
+        <SolidColorBrush x:Key="SystemControlBackgroundBaseLowBrush" Color="{StaticResource ClassicBgDarkColor}" />
+        <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="{StaticResource ClassicTextColor}" />
+        <SolidColorBrush x:Key="SystemControlForegroundBaseMediumBrush" Color="{StaticResource ClassicTextMutedColor}" />
+        <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="{StaticResource ClassicAccentDarkColor}" />
+        <SolidColorBrush x:Key="SystemControlHighlightListLowBrush" Color="{StaticResource ClassicAccentDarkColor}" />
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="{StaticResource ClassicBgColor}" />
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="{StaticResource ClassicBorderDarkColor}" />
+        <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">1</Thickness>
+        <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+        <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+
+        <FontFamily x:Key="ClassicUiFont">Tahoma, Verdana, Inter, Segoe UI, sans-serif</FontFamily>
+        <FontFamily x:Key="ClassicMonoFont">Consolas, Courier New, Liberation Mono, monospace</FontFamily>
+
+        <!-- ================================================================
+             Reusable Structural Container Themes
+             ================================================================ -->
+
+        <!-- Classic 1px Sunken Bevel Frame (Top/Left dark, Bottom/Right light) -->
+        <ControlTheme x:Key="ClassicSunkenFrame" TargetType="ContentControl">
+            <Setter Property="Background" Value="{StaticResource ClassicBgDark}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}">
+                        <Grid>
+                            <Border BorderBrush="{StaticResource ClassicBorderDark}"
+                                    BorderThickness="1,1,0,0"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{StaticResource ClassicBorderLight}"
+                                    BorderThickness="0,0,1,1"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Margin="1"
+                                              Padding="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <!-- Classic 1px Raised Bevel Frame (Top/Left light, Bottom/Right dark) -->
+        <ControlTheme x:Key="ClassicRaisedFrame" TargetType="ContentControl">
+            <Setter Property="Background" Value="{StaticResource ClassicBg}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}">
+                        <Grid>
+                            <Border BorderBrush="{StaticResource ClassicBorderLight}"
+                                    BorderThickness="1,1,0,0"
+                                    IsHitTestVisible="False" />
+                            <Border BorderBrush="{StaticResource ClassicBorderDark}"
+                                    BorderThickness="0,0,1,1"
+                                    IsHitTestVisible="False" />
+                            <ContentPresenter Margin="1"
+                                              Padding="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <!-- Classic GroupBox (Gold header + crisp etched 2-tone groove) -->
+        <ControlTheme x:Key="ClassicGroupBox" TargetType="HeaderedContentControl">
+            <Setter Property="Background" Value="{StaticResource ClassicBg}" />
+            <Setter Property="Padding" Value="10,12,10,10" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Margin="0,4,0,0">
+                        <!-- Classic 2px etched groove (dark + 1px offset light) -->
+                        <Border Margin="1,8,0,0"
+                                BorderBrush="{StaticResource ClassicGrooveLight}"
+                                BorderThickness="1"
+                                IsHitTestVisible="False" />
+                        <Border Margin="0,7,1,1"
+                                BorderBrush="{StaticResource ClassicGrooveDark}"
+                                BorderThickness="1"
+                                IsHitTestVisible="False" />
+                        <ContentPresenter Margin="2,9,2,2"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <!-- Header label interrupting the top groove -->
+                        <Border Background="{TemplateBinding Background}"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Margin="8,0,0,0"
+                                Padding="5,0">
+                            <TextBlock Text="{TemplateBinding Header}"
+                                       Foreground="{StaticResource ClassicAccent}"
+                                       FontWeight="Bold"
+                                       FontSize="11" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- ================================================================
+         Base Window & Typography
+         ================================================================ -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{StaticResource ClassicBg}" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="FontFamily" Value="{StaticResource ClassicUiFont}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+    </Style>
+
+    <Style Selector="Label">
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="Padding" Value="0,2,0,4" />
+    </Style>
+
+    <Style Selector="Label:disabled">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextDisabled}" />
+    </Style>
+
+    <Style Selector="PathIcon">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+    </Style>
+
+    <!-- ================================================================
+         Menu & MenuItem
+         ================================================================ -->
+    <Style Selector="Menu">
+        <Setter Property="Background" Value="{StaticResource ClassicBg}" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="Padding" Value="4,1" />
+        <Setter Property="Height" Value="24" />
+    </Style>
+
+    <Style Selector="Menu > MenuItem">
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="Menu > MenuItem:pointerover /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{StaticResource ClassicAccentDark}" />
+    </Style>
+
+    <Style Selector="Menu > MenuItem:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{StaticResource ClassicAccentDark}" />
+    </Style>
+
+    <Style Selector="MenuItem:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextBright}" />
+    </Style>
+
+    <Style Selector="MenuItem:selected">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextBright}" />
+    </Style>
+
+    <Style Selector="MenuItem:disabled">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextDisabled}" />
+    </Style>
+
+    <Style Selector="MenuItem /template/ Popup Border">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="{StaticResource ClassicBg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderDark}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- ================================================================
+         Buttons
+         ================================================================ -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="{StaticResource ClassicBgRaised}" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root" Background="{TemplateBinding Background}">
+                    <Grid>
+                        <Border Name="PART_BevelTL"
+                                BorderBrush="{StaticResource ClassicBorderLight}"
+                                BorderThickness="1,1,0,0"
+                                IsHitTestVisible="False" />
+                        <Border Name="PART_BevelBR"
+                                BorderBrush="{StaticResource ClassicBorderDark}"
+                                BorderThickness="0,0,1,1"
+                                IsHitTestVisible="False" />
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Margin="1"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button:pointerover /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{StaticResource ClassicBgHover}" />
+    </Style>
+
+    <Style Selector="Button:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextBright}" />
+    </Style>
+
+    <Style Selector="Button:pressed /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{StaticResource ClassicBgPressed}" />
+    </Style>
+
+    <Style Selector="Button:pressed /template/ Border#PART_BevelTL">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderDark}" />
+    </Style>
+
+    <Style Selector="Button:pressed /template/ Border#PART_BevelBR">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+    </Style>
+
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="RenderTransform" Value="translate(1px, 1px)" />
+    </Style>
+
+    <Style Selector="Button:disabled">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextDisabled}" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+
+    <Style Selector="Button:disabled /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{StaticResource ClassicBg}" />
+        <Setter Property="Opacity" Value="0.7" />
+    </Style>
+
+    <!-- Primary Gold-Accented Button (e.g., Convert, Open DDS, OK) -->
+    <Style Selector="Button.accent">
+        <Setter Property="Foreground" Value="{StaticResource ClassicAccent}" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style Selector="Button.accent:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource ClassicAccentHover}" />
+    </Style>
+
+    <Style Selector="Button.accent:disabled">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextDisabled}" />
+    </Style>
+
+    <!-- Flat Classic Toolbar Button (raises on hover, sinks on press) -->
+    <Style Selector="Button.toolbar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="7,3" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+
+    <Style Selector="Button.toolbar /template/ Border#PART_BevelTL">
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="Button.toolbar /template/ Border#PART_BevelBR">
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="Button.toolbar:pointerover /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{StaticResource ClassicBgHover}" />
+    </Style>
+
+    <Style Selector="Button.toolbar:pointerover /template/ Border#PART_BevelTL">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+    </Style>
+
+    <Style Selector="Button.toolbar:pointerover /template/ Border#PART_BevelBR">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderDark}" />
+    </Style>
+
+    <Style Selector="Button.toolbar:pressed /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{StaticResource ClassicBgPressed}" />
+    </Style>
+
+    <Style Selector="Button.toolbar:pressed /template/ Border#PART_BevelTL">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderDark}" />
+    </Style>
+
+    <Style Selector="Button.toolbar:pressed /template/ Border#PART_BevelBR">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+    </Style>
+
+    <!-- ================================================================
+         ToggleButton (Toolbar / Filter Switches)
+         ================================================================ -->
+    <Style Selector="ToggleButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="Padding" Value="7,3" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root" Background="{TemplateBinding Background}">
+                    <Grid>
+                        <Border Name="PART_BevelTL"
+                                BorderBrush="Transparent"
+                                BorderThickness="1,1,0,0"
+                                IsHitTestVisible="False" />
+                        <Border Name="PART_BevelBR"
+                                BorderBrush="Transparent"
+                                BorderThickness="0,0,1,1"
+                                IsHitTestVisible="False" />
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Margin="1"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="ToggleButton:pointerover /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{StaticResource ClassicBgHover}" />
+    </Style>
+
+    <Style Selector="ToggleButton:pointerover /template/ Border#PART_BevelTL">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+    </Style>
+
+    <Style Selector="ToggleButton:pointerover /template/ Border#PART_BevelBR">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderDark}" />
+    </Style>
+
+    <Style Selector="ToggleButton:checked">
+        <Setter Property="Foreground" Value="{StaticResource ClassicAccent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="ToggleButton:checked /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{StaticResource ClassicBgDark}" />
+    </Style>
+
+    <Style Selector="ToggleButton:checked /template/ Border#PART_BevelTL">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderDark}" />
+    </Style>
+
+    <Style Selector="ToggleButton:checked /template/ Border#PART_BevelBR">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+    </Style>
+
+    <!-- ================================================================
+         TextBox (Recessed Dark Olive Input Box)
+         ================================================================ -->
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{StaticResource ClassicBgDark}" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="CaretBrush" Value="{StaticResource ClassicAccent}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource ClassicAccentDark}" />
+        <Setter Property="SelectionForegroundBrush" Value="{StaticResource ClassicTextBright}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderDark}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{StaticResource ClassicBgDark}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+    </Style>
+
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{StaticResource ClassicBgDark}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicAccent}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{StaticResource ClassicBg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicGrooveDark}" />
+    </Style>
+
+    <Style Selector="TextBox:disabled">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextDisabled}" />
+    </Style>
+
+    <!-- Recessed Read-Only Developer Console TextBox -->
+    <Style Selector="TextBox.classic-console">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="TextBox.classic-console:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="TextBox.classic-console:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- ================================================================
+         ComboBox (Recessed Dropdown)
+         ================================================================ -->
+    <Style Selector="ComboBox">
+        <Setter Property="Background" Value="{StaticResource ClassicBgDark}" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderDark}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinHeight" Value="26" />
+    </Style>
+
+    <Style Selector="ComboBox:pointerover /template/ Border#Background">
+        <Setter Property="Background" Value="{StaticResource ClassicBgDark}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+    </Style>
+
+    <Style Selector="ComboBox:disabled">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextDisabled}" />
+    </Style>
+
+    <Style Selector="ComboBoxItem">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="Padding" Value="8,4" />
+    </Style>
+
+    <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ClassicAccentDark}" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextBright}" />
+    </Style>
+
+    <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ClassicAccentDark}" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextBright}" />
+    </Style>
+
+    <!-- ================================================================
+         CheckBox & RadioButton
+         ================================================================ -->
+    <Style Selector="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="Padding" Value="6,0,0,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+                    <Border Name="PART_Box"
+                            Grid.Column="0"
+                            Width="14" Height="14"
+                            VerticalAlignment="Center"
+                            Background="{StaticResource ClassicBgDark}">
+                        <Grid>
+                            <Border BorderBrush="{StaticResource ClassicBorderDark}" BorderThickness="1,1,0,0" />
+                            <Border BorderBrush="{StaticResource ClassicBorderLight}" BorderThickness="0,0,1,1" />
+                            <Path Name="PART_CheckMark"
+                                  Data="M 3,7 L 6,10 L 11,4"
+                                  Stroke="{StaticResource ClassicAccent}"
+                                  StrokeThickness="2"
+                                  IsVisible="False" />
+                        </Grid>
+                    </Border>
+                    <ContentPresenter Grid.Column="1"
+                                      Margin="{TemplateBinding Padding}"
+                                      VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="CheckBox:checked /template/ Path#PART_CheckMark">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <Style Selector="CheckBox:pointerover /template/ Border#PART_Box">
+        <Setter Property="Background" Value="{StaticResource ClassicBgDeepest}" />
+    </Style>
+
+    <Style Selector="CheckBox:disabled">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextDisabled}" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+
+    <Style Selector="CheckBox:disabled /template/ Path#PART_CheckMark">
+        <Setter Property="Stroke" Value="{StaticResource ClassicTextDisabled}" />
+    </Style>
+
+    <Style Selector="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource ClassicText}" />
+        <Setter Property="Padding" Value="6,0,0,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+                    <Border Name="PART_Outer"
+                            Grid.Column="0"
+                            Width="14" Height="14"
+                            CornerRadius="7"
+                            VerticalAlignment="Center"
+                            Background="{StaticResource ClassicBgDark}"
+                            BorderBrush="{StaticResource ClassicBorderDark}"
+                            BorderThickness="1">
+                        <Ellipse Name="PART_Dot"
+                                 Width="6" Height="6"
+                                 Fill="{StaticResource ClassicAccent}"
+                                 IsVisible="False" />
+                    </Border>
+                    <ContentPresenter Grid.Column="1"
+                                      Margin="{TemplateBinding Padding}"
+                                      VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="RadioButton:checked /template/ Ellipse#PART_Dot">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <Style Selector="RadioButton:pointerover /template/ Border#PART_Outer">
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+    </Style>
+
+    <Style Selector="RadioButton:disabled">
+        <Setter Property="Foreground" Value="{StaticResource ClassicTextDisabled}" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+
+    <Style Selector="RadioButton:disabled /template/ Ellipse#PART_Dot">
+        <Setter Property="Fill" Value="{StaticResource ClassicTextDisabled}" />
+    </Style>
+
+    <!-- ================================================================
+         Separators
+         ================================================================ -->
+    <Style Selector="Separator">
+        <Setter Property="Height" Value="2" />
+        <Setter Property="Margin" Value="0,6" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Vertical">
+                    <Rectangle Height="1" Fill="{StaticResource ClassicGrooveDark}" />
+                    <Rectangle Height="1" Fill="{StaticResource ClassicGrooveLight}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Border.classic-vsep">
+        <Setter Property="Width" Value="2" />
+        <Setter Property="Margin" Value="4,2" />
+        <Setter Property="Background" Value="{StaticResource ClassicGrooveLight}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicGrooveDark}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+    </Style>
+
+    <Style Selector="Border.classic-hsep">
+        <Setter Property="Height" Value="2" />
+        <Setter Property="Background" Value="{StaticResource ClassicGrooveLight}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicGrooveDark}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+
+    <!-- ================================================================
+         ToolTip
+         ================================================================ -->
+    <Style Selector="ToolTip">
+        <Setter Property="Background" Value="{StaticResource ClassicBgDark}" />
+        <Setter Property="Foreground" Value="{StaticResource ClassicAccent}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClassicBorderLight}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+</Styles>
