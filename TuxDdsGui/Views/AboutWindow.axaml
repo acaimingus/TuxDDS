@@ -41,7 +41,6 @@
                             Background="{StaticResource ClassicBgDark}"
                             BorderBrush="{StaticResource ClassicBorderLight}"
                             BorderThickness="1">
-						<!-- TODO: Add logo image here -->
 						<Image Source="avares://tuxdds-gui/Assets/icon.png" Width="48" Height="48" />
                     </Border>
 
