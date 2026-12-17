@@ -4,7 +4,6 @@
 
 - Add DDS export in another format
 - Add a thumbnailer
-- Add about dialog
 - Adjust code to styleguide
 - Create README
 

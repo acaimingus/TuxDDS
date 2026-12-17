@@ -36,23 +36,13 @@
                             Background="{StaticResource ClassicBgDeepest}"
                             Padding="14,12">
                 <StackPanel Orientation="Horizontal" Spacing="14">
-                    <!-- Retro Pixel-Grid DDS Emblem -->
+                    <!-- Application icon -->
                     <Border Width="48" Height="48"
                             Background="{StaticResource ClassicBgDark}"
                             BorderBrush="{StaticResource ClassicBorderLight}"
                             BorderThickness="1">
-                        <Canvas Width="46" Height="46">
-                            <Rectangle Canvas.Left="6" Canvas.Top="6" Width="16" Height="16" Fill="{StaticResource ClassicAccent}" />
-                            <Rectangle Canvas.Left="24" Canvas.Top="6" Width="16" Height="16" Fill="{StaticResource ClassicBgHover}" />
-                            <Rectangle Canvas.Left="6" Canvas.Top="24" Width="16" Height="16" Fill="{StaticResource ClassicBgHover}" />
-                            <Rectangle Canvas.Left="24" Canvas.Top="24" Width="16" Height="16" Fill="{StaticResource ClassicAccentDark}" />
-                            <TextBlock Canvas.Left="10" Canvas.Top="16"
-                                       Text="DDS"
-                                       FontFamily="{StaticResource ClassicMonoFont}"
-                                       FontWeight="Bold"
-                                       FontSize="12"
-                                       Foreground="{StaticResource ClassicBgDeepest}" />
-                        </Canvas>
+						<!-- TODO: Add logo image here -->
+						<Image Source="avares://tuxdds-gui/Assets/icon.png" Width="48" Height="48" />
                     </Border>
 
                     <StackPanel VerticalAlignment="Center" Spacing="2">
