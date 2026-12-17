@@ -2,7 +2,6 @@
 
 ## TODO
 
-- Add DDS export in another format
 - Add a thumbnailer
 - Adjust code to styleguide
 - Create README
