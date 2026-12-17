@@ -4,12 +4,99 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         x:Class="TuxDdsGui.Views.LogWindow"
-        Title="TuxDDS - Log"
-        Width="600" Height="600"
+        Title="TuxDDS - Console Log"
+        Width="740" Height="520"
+        MinWidth="520" MinHeight="340"
         WindowStartupLocation="CenterOwner">
-    <Grid RowDefinitions="*">
-        <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-            <TextBlock Name="TbLogContent" Margin="10" TextWrapping="Wrap" />
-        </ScrollViewer>
-    </Grid>
+    <DockPanel Margin="8">
+        <!-- Top Console Toolbar -->
+        <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,6">
+            <DockPanel LastChildFill="True">
+                <!-- Level Filter Toggles -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="2">
+                    <ToggleButton Name="TgFilterAll" Content="All" IsChecked="True" Click="OnFilterAllClick" />
+                    <ToggleButton Name="TgFilterInfo" Content="Info" Click="OnFilterInfoClick" />
+                    <ToggleButton Name="TgFilterWarning" Content="Warn" Click="OnFilterWarningClick" />
+                    <ToggleButton Name="TgFilterError" Content="Error" Click="OnFilterErrorClick" />
+                    <Border Classes="classic-vsep" />
+                </StackPanel>
+
+                <!-- Action Buttons -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0">
+                    <Button Name="BtnRefresh" Classes="toolbar" Click="OnRefreshClick" ToolTip.Tip="Reload log file">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconRefresh}" />
+                            <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Name="BtnCopyAll" Classes="toolbar" Click="OnCopyAllClick" ToolTip.Tip="Copy visible log text to clipboard">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconCopy}" />
+                            <TextBlock Text="Copy" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Name="BtnOpenLogFolder" Classes="toolbar" Click="OnOpenLogFolderClick" ToolTip.Tip="Open folder containing TuxDds.log">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconFolder}" />
+                            <TextBlock Text="Folder" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Search Filter Input -->
+                <TextBox Name="TbSearchFilter"
+                         PlaceholderText="Filter log entries..."
+                         FontSize="11"
+                         MinHeight="24"
+                         Padding="6,2" />
+            </DockPanel>
+            <Border Classes="classic-hsep" />
+        </StackPanel>
+
+        <!-- Bottom Recessed Status Strip -->
+        <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0" ColumnDefinitions="*,Auto,Auto">
+            <ContentControl Grid.Column="0" Theme="{StaticResource ClassicSunkenFrame}" Padding="7,3">
+                <TextBlock Name="TbLogStatus"
+                           FontSize="11"
+                           Foreground="{StaticResource ClassicTextMuted}"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+            </ContentControl>
+
+            <ContentControl Grid.Column="1" Margin="4,0,0,0" Theme="{StaticResource ClassicSunkenFrame}" Padding="7,3" MinWidth="95">
+                <TextBlock Name="TbLineCount"
+                           FontSize="11"
+                           FontFamily="{StaticResource ClassicMonoFont}"
+                           Foreground="{StaticResource ClassicAccent}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </ContentControl>
+
+            <Button Grid.Column="2"
+                    Margin="6,0,0,0"
+                    Content="Close"
+                    MinWidth="74"
+                    IsCancel="True"
+                    Click="OnCloseClick" />
+        </Grid>
+
+        <!-- Recessed Monospace Console Output (Selectable & Copyable) -->
+        <ContentControl Theme="{StaticResource ClassicSunkenFrame}"
+                        Background="{StaticResource ClassicBgDeepest}"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch">
+            <TextBox Name="TbLogContent"
+                     Classes="classic-console"
+                     IsReadOnly="True"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     Foreground="{StaticResource ClassicText}"
+                     FontFamily="{StaticResource ClassicMonoFont}"
+                     FontSize="12"
+                     Padding="10,8"
+                     VerticalContentAlignment="Top"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto" />
+        </ContentControl>
+    </DockPanel>
 </Window>

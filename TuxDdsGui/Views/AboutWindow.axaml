@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="TuxDdsGui.Views.AboutWindow"
+        Title="About TuxDDS"
+        Width="440" Height="370"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="12">
+        <!-- Bottom Button Strip -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" Spacing="8">
+            <Border Classes="classic-hsep" />
+            <DockPanel LastChildFill="True">
+                <Button Name="BtnOk"
+                        DockPanel.Dock="Right"
+                        Classes="accent"
+                        Content="OK"
+                        MinWidth="88"
+                        IsDefault="True"
+                        IsCancel="True"
+                        Click="OnOkClick" />
+                <TextBlock Name="TbRuntimeInfo"
+                           Foreground="{StaticResource ClassicTextMuted}"
+                           FontFamily="{StaticResource ClassicMonoFont}"
+                           FontSize="11"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+        </StackPanel>
+
+        <!-- Dialog Body -->
+        <StackPanel Spacing="12">
+            <!-- Classic Recessed Header Banner -->
+            <ContentControl Theme="{StaticResource ClassicSunkenFrame}"
+                            Background="{StaticResource ClassicBgDeepest}"
+                            Padding="14,12">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <!-- Application icon -->
+                    <Border Width="48" Height="48"
+                            Background="{StaticResource ClassicBgDark}"
+                            BorderBrush="{StaticResource ClassicBorderLight}"
+                            BorderThickness="1">
+						<!-- TODO: Add logo image here -->
+						<Image Source="avares://tuxdds-gui/Assets/icon.png" Width="48" Height="48" />
+                    </Border>
+
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="TuxDDS"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource ClassicAccent}" />
+                            <TextBlock Name="TbVersion"
+                                       Text="v1.0.0"
+                                       FontFamily="{StaticResource ClassicMonoFont}"
+                                       FontSize="12"
+                                       Foreground="{StaticResource ClassicTextMuted}"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,0,2" />
+                        </StackPanel>
+                        <TextBlock Text="DirectDraw Surface (.dds) Viewer &amp; Batch Converter"
+                                   FontSize="11"
+                                   Foreground="{StaticResource ClassicText}" />
+                        <TextBlock Name="TbCopyright"
+                                   Text="Copyright (c) 2026 Adam Martula"
+                                   FontSize="11"
+                                   Foreground="{StaticResource ClassicTextMuted}" />
+                    </StackPanel>
+                </StackPanel>
+            </ContentControl>
+
+            <!-- License & Third-Party Libraries -->
+            <HeaderedContentControl Header="LICENSE &amp; THIRD-PARTY LIBRARIES" Theme="{StaticResource ClassicGroupBox}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="TuxDDS is free, open-source software licensed under the MIT License."
+                               TextWrapping="Wrap"
+                               FontSize="11" />
+
+                    <ContentControl Theme="{StaticResource ClassicSunkenFrame}"
+                                    Background="{StaticResource ClassicBgDark}"
+                                    Padding="8,6">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="135,*">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Avalonia UI" FontWeight="Bold" FontSize="11" Foreground="{StaticResource ClassicAccent}" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Cross-platform .NET UI framework (MIT)" FontSize="11" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,4,0,0" Text="DirectXTex" FontWeight="Bold" FontSize="11" Foreground="{StaticResource ClassicAccent}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Text="DDS decoding &amp; surface conversion (MIT)" FontSize="11" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,4,0,0" Text="magic_enum" FontWeight="Bold" FontSize="11" Foreground="{StaticResource ClassicAccent}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,4,0,0" Text="C++ DXGI format reflection (MIT)" FontSize="11" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,4,0,0" Text="StbImageWriteSharp" FontWeight="Bold" FontSize="11" Foreground="{StaticResource ClassicAccent}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,4,0,0" Text="PNG &amp; JPG image export (Public Domain / MIT)" FontSize="11" />
+                        </Grid>
+                    </ContentControl>
+                </StackPanel>
+            </HeaderedContentControl>
+        </StackPanel>
+    </DockPanel>
+</Window>

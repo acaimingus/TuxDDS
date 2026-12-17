@@ -237,4 +237,98 @@ public class GuiHeadlessTests : IDisposable
 
         Assert.True(File.Exists(Path.Combine(outDir, "tex.png")));
     }
+
+    [AvaloniaFact]
+    public void MainWindow_LoadDdsFromPath_UpdatesMetadataStatusBarAndRejectsNonDds()
+    {
+        var window = new MainWindow();
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        try
+        {
+            var ddsPath = _temp.GetFilePath("brick_albedo.dds");
+            DdsTestDataGenerator.CreateRgba8Dds(ddsPath, width: 16, height: 8);
+
+            Assert.False(window.BtnExportPng.IsEnabled);
+            Assert.Equal("—", window.TbMetaFormat.Text);
+
+            var loaded = window.LoadDdsFromPath(ddsPath);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(loaded);
+            Assert.Equal("TuxDDS - brick_albedo.dds", window.Title);
+            Assert.True(window.ImgBorder.IsVisible);
+            Assert.False(window.LblNoImage.IsVisible);
+            Assert.True(window.BtnExportPng.IsEnabled);
+            Assert.True(window.BtnExportJpg.IsEnabled);
+            Assert.Contains("R8G8B8A8", window.TbMetaFormat.Text);
+            Assert.Equal("16 x 8 px", window.TbMetaDimensions.Text);
+            Assert.Contains("32 bpp", window.TbMetaDepth.Text);
+            Assert.Equal("100%", window.TbMetaZoom.Text);
+
+            // Dropping/loading a non-.dds file fails gracefully without crashing
+            var txtPath = _temp.GetFilePath("readme.txt");
+            File.WriteAllText(txtPath, "not a dds");
+            Assert.False(window.LoadDdsFromPath(txtPath));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void LogWindow_FiltersByLevelAndSearchQuery()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(TuxLogger.LogFilePath)!);
+        File.WriteAllText(TuxLogger.LogFilePath, string.Join(Environment.NewLine,
+        [
+            "[INFORMATION][2026-01-01] App: Welcome to TuxDDS!",
+            "[WARNING][2026-01-01] Loader: Unsupported file dropped.",
+            "[ERROR][2026-01-01] Exporter: Disk full."
+        ]));
+
+        var window = new LogWindow();
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        try
+        {
+            Assert.Contains("Welcome to TuxDDS!", window.TbLogContent.Text);
+            Assert.Contains("Disk full.", window.TbLogContent.Text);
+            Assert.Equal("3 lines", window.TbLineCount.Text);
+
+            // Search filter
+            window.TbSearchFilter.Text = "Disk";
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains("Disk full.", window.TbLogContent.Text);
+            Assert.DoesNotContain("Welcome to TuxDDS!", window.TbLogContent.Text);
+            Assert.Equal("1 / 3 lines", window.TbLineCount.Text);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void AboutWindow_DisplaysVersionAndCopyrightMetadata()
+    {
+        var window = new AboutWindow();
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        try
+        {
+            Assert.Equal("About TuxDDS", window.Title);
+            Assert.StartsWith("v", window.TbVersion.Text);
+            Assert.Contains("Adam Martula", window.TbCopyright.Text);
+            Assert.False(string.IsNullOrWhiteSpace(window.TbRuntimeInfo.Text));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 }

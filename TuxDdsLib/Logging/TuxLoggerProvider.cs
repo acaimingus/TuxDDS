@@ -25,8 +25,8 @@ public class TuxLoggerProvider : ILoggerProvider
         // If the log file exceeds the maximum line count, keep only the newest lines
         if (File.Exists(targetLogPath))
         {
-            var lines = File.ReadAllLines(targetLogPath);
-            if (lines.Length > MaxLogLines)
+            var lines = ReadAllLinesShared(targetLogPath);
+            if (lines.Count > MaxLogLines)
             {
                 var trimmedLines = lines.TakeLast(TrimToLogLines);
                 File.WriteAllLines(targetLogPath, ["=== TuxDds.log ===", "", ..trimmedLines]);
@@ -62,5 +62,18 @@ public class TuxLoggerProvider : ILoggerProvider
     {
         // Dispose of the StreamWriter after use
         _streamWriter.Dispose();
+    }
+
+    private static List<string> ReadAllLinesShared(string path)
+    {
+        var lines = new List<string>();
+        using var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(fileStream);
+        while (reader.ReadLine() is { } line)
+        {
+            lines.Add(line);
+        }
+
+        return lines;
     }
 }

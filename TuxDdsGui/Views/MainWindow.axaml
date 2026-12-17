@@ -2,76 +2,325 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="480" d:DesignHeight="240"
+        mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="640"
         x:Class="TuxDdsGui.Views.MainWindow"
         Title="TuxDDS"
-        Width="640" Height="480"
+        Width="960" Height="640"
+        MinWidth="640" MinHeight="440"
+        DragDrop.AllowDrop="True"
         WindowStartupLocation="CenterScreen">
     <DockPanel>
-        <Menu DockPanel.Dock="Top" Background="#060606">
-            <MenuItem Header="_Open" Name="MiOpenDdsImage" Click="OnMiOpenDdsImageClick" />
-            <MenuItem Header="_Export">
-                <MenuItem Header="_PNG" Name="MiExportToPng" Click="OnMiExportToPngClick" />
-                <MenuItem Header="_JPG" Name="MiExportToJpg" Click="OnMiExportToJpgClick" />
-            </MenuItem>
-            <MenuItem Header="_Batch Convert" Name="MiBatchConvert" Click="OnMiBatchConvertClick" />
-            <MenuItem Header="_Log" Name="MiLog" Click="OnMiLogClick" />
-            <MenuItem Header="_About" />
-        </Menu>
-        <Border DockPanel.Dock="Bottom" Padding="10,6" Background="#060606">
-            <TextBlock Name="SbApplicationStatus" />
-        </Border>
-        <Panel Name="SvPreview"
-               Background="Transparent"
-               ClipToBounds="True"
-               PointerWheelChanged="OnPreviewPointerWheelChanged"
-               PointerPressed="OnPreviewPointerPressed"
-               PointerMoved="OnPreviewPointerMoved"
-               PointerReleased="OnPreviewPointerReleased">
-            <Panel Name="StkWindowContent" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Name="LblNoImage"
-                           Text="No image loaded."
+        <!-- ================================================================
+             Top Chrome: Classic Menu Bar & Action Toolbar
+             ================================================================ -->
+        <StackPanel DockPanel.Dock="Top">
+			
+            <Border Classes="classic-hsep" />
+
+            <!-- Classic Action Toolbar -->
+            <DockPanel Margin="4,3" LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="2">
+                    <Button Name="BtnOpen" Classes="toolbar" Click="OnMiOpenDdsImageClick"
+                            ToolTip.Tip="Open a DDS texture (Ctrl+O)">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Data="{StaticResource IconOpen}" Foreground="{StaticResource ClassicAccent}" />
+                            <TextBlock Text="Open" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border Classes="classic-vsep" />
+
+                    <Button Name="BtnExportPng" Classes="toolbar" IsEnabled="False" Click="OnMiExportToPngClick"
+                            ToolTip.Tip="Export loaded texture as PNG">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Data="{StaticResource IconExport}" />
+                            <TextBlock Text="PNG" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Name="BtnExportJpg" Classes="toolbar" IsEnabled="False" Click="OnMiExportToJpgClick"
+                            ToolTip.Tip="Export loaded texture as JPG">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Data="{StaticResource IconExport}" />
+                            <TextBlock Text="JPG" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border Classes="classic-vsep" />
+
+                    <Button Name="BtnBatch" Classes="toolbar" Click="OnMiBatchConvertClick"
+                            ToolTip.Tip="Batch convert a folder of DDS files (Ctrl+B)">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Data="{StaticResource IconBatch}" />
+                            <TextBlock Text="Batch" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Name="BtnLog" Classes="toolbar" Click="OnMiLogClick"
+                            ToolTip.Tip="Open application log console (Ctrl+L)">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Data="{StaticResource IconLog}" />
+                            <TextBlock Text="Log" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border Classes="classic-vsep" />
+
+                    <Button Name="BtnZoomOut" Classes="toolbar" IsEnabled="False" Click="OnZoomOutClick"
+                            ToolTip.Tip="Zoom out (-)">
+                        <PathIcon Data="{StaticResource IconZoomOut}" />
+                    </Button>
+                    <Button Name="BtnZoomReset" Classes="toolbar" IsEnabled="False" Click="OnZoomResetClick"
+                            ToolTip.Tip="Reset zoom to 100% (Ctrl+0)">
+                        <TextBlock Text="100%" FontFamily="{StaticResource ClassicMonoFont}" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Name="BtnZoomIn" Classes="toolbar" IsEnabled="False" Click="OnZoomInClick"
+                            ToolTip.Tip="Zoom in (+)">
+                        <PathIcon Data="{StaticResource IconZoomIn}" />
+                    </Button>
+                    <Button Name="BtnZoomFit" Classes="toolbar" IsEnabled="False" Click="OnZoomFitClick"
+                            ToolTip.Tip="Fit texture to viewport (F)">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconZoomFit}" />
+                            <TextBlock Text="Fit" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border Classes="classic-vsep" />
+
+                    <!-- Alpha channel inspection background switches -->
+                    <ToggleButton Name="TgBgChecker" IsChecked="True" Click="OnBgCheckerClick"
+                                  ToolTip.Tip="Checkerboard background (alpha preview)">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconCheckerboard}" />
+                            <TextBlock Text="Alpha" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Name="TgBgDark" Click="OnBgDarkClick"
+                                  ToolTip.Tip="Solid dark background">
+                        <TextBlock Text="Dark" VerticalAlignment="Center" />
+                    </ToggleButton>
+                    <ToggleButton Name="TgBgLight" Click="OnBgLightClick"
+                                  ToolTip.Tip="Solid light background">
+                        <TextBlock Text="Light" VerticalAlignment="Center" />
+                    </ToggleButton>
+
+                    <Border Classes="classic-vsep" />
+
+                    <ToggleButton Name="TgPixelated" IsChecked="True" Click="OnPixelatedToggleClick"
+                                  ToolTip.Tip="Nearest-neighbor pixel filtering (crisp pixels when zoomed)">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconPixelGrid}" />
+                            <TextBlock Text="Nearest" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                    <Button Name="BtnAbout" Classes="toolbar" Click="OnMiAboutClick"
+                            ToolTip.Tip="About TuxDDS (F1)">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconAbout}" />
+                            <TextBlock Text="About" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+
+            <Border Classes="classic-hsep" />
+        </StackPanel>
+
+        <!-- ================================================================
+             Bottom Chrome: Classic Multi-Pane Sunken Status Bar
+             ================================================================ -->
+        <Grid DockPanel.Dock="Bottom" Margin="4" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+            <ContentControl Grid.Column="0" Theme="{StaticResource ClassicSunkenFrame}" Padding="7,3">
+                <TextBlock Name="SbApplicationStatus"
+                           TextTrimming="CharacterEllipsis"
+                           FontSize="11"
+                           VerticalAlignment="Center" />
+            </ContentControl>
+
+            <ContentControl Grid.Column="1" Margin="4,0,0,0" Theme="{StaticResource ClassicSunkenFrame}" Padding="7,3">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="FMT:" FontSize="11" Foreground="{StaticResource ClassicTextMuted}" VerticalAlignment="Center" />
+                    <TextBlock Name="TbMetaFormat" Text="—" FontSize="11"
+                               FontFamily="{StaticResource ClassicMonoFont}"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource ClassicAccent}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </ContentControl>
+
+            <ContentControl Grid.Column="2" Margin="4,0,0,0" Theme="{StaticResource ClassicSunkenFrame}" Padding="7,3">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="DIM:" FontSize="11" Foreground="{StaticResource ClassicTextMuted}" VerticalAlignment="Center" />
+                    <TextBlock Name="TbMetaDimensions" Text="—" FontSize="11"
+                               FontFamily="{StaticResource ClassicMonoFont}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </ContentControl>
+
+            <ContentControl Grid.Column="3" Margin="4,0,0,0" Theme="{StaticResource ClassicSunkenFrame}" Padding="7,3">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="DEPTH:" FontSize="11" Foreground="{StaticResource ClassicTextMuted}" VerticalAlignment="Center" />
+                    <TextBlock Name="TbMetaDepth" Text="—" FontSize="11"
+                               FontFamily="{StaticResource ClassicMonoFont}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </ContentControl>
+
+            <ContentControl Grid.Column="4" Margin="4,0,0,0" Theme="{StaticResource ClassicSunkenFrame}" Padding="7,3" MinWidth="62">
+                <TextBlock Name="TbMetaZoom" Text="—" FontSize="11"
+                           FontFamily="{StaticResource ClassicMonoFont}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
-                <Border Name="ImgBorder"
+            </ContentControl>
+        </Grid>
+
+        <!-- ================================================================
+             Center Viewport: Deep Recessed Texture Canvas + Drag-Drop Overlay
+             ================================================================ -->
+        <ContentControl Margin="4,4,4,0"
+                        Theme="{StaticResource ClassicSunkenFrame}"
+                        Background="{StaticResource ClassicBgDeepest}"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch">
+            <Panel Name="SvPreview"
+                   Background="Transparent"
+                   ClipToBounds="True"
+                   PointerWheelChanged="OnPreviewPointerWheelChanged"
+                   PointerPressed="OnPreviewPointerPressed"
+                   PointerMoved="OnPreviewPointerMoved"
+                   PointerReleased="OnPreviewPointerReleased">
+
+                <Panel Name="StkWindowContent" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- Empty State Welcome Box -->
+                    <ContentControl Name="NoImagePanel"
+                                    Theme="{StaticResource ClassicRaisedFrame}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Padding="28,22">
+                        <StackPanel Spacing="12" MaxWidth="360" HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                                <Border Width="32" Height="32" Background="{StaticResource ClassicBgDark}"
+                                        BorderBrush="{StaticResource ClassicBorderDark}" BorderThickness="1">
+                                    <PathIcon Data="{StaticResource IconImage}"
+                                              Width="20" Height="20"
+                                              Foreground="{StaticResource ClassicAccent}" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Name="LblNoImage"
+                                               Text="No image loaded."
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource ClassicAccent}" />
+                                    <TextBlock Text="DirectDraw Surface Texture Viewer"
+                                               FontSize="11"
+                                               Foreground="{StaticResource ClassicTextMuted}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Separator Margin="0,2" />
+
+                            <TextBlock Text="Drag &amp; drop a .dds file anywhere in this window, or open a texture below."
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Foreground="{StaticResource ClassicText}"
+                                       FontSize="12" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                <Button Classes="accent" MinWidth="120" Click="OnMiOpenDdsImageClick">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Data="{StaticResource IconOpen}" Foreground="{StaticResource ClassicAccent}" />
+                                        <TextBlock Text="Open DDS..." VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button MinWidth="120" Click="OnMiBatchConvertClick">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Data="{StaticResource IconBatch}" />
+                                        <TextBlock Text="Batch Convert..." VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </ContentControl>
+
+                    <!-- Loaded DDS Texture Surface -->
+                    <Border Name="ImgBorder"
+                            IsVisible="False"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            BorderBrush="{StaticResource ClassicBorderLight}"
+                            BorderThickness="1"
+                            Margin="5">
+                        <Image Name="ImgDdsTexture"
+                               Stretch="None"
+                               RenderOptions.BitmapInterpolationMode="None" />
+                    </Border>
+                </Panel>
+
+                <!-- Bottom-Left Viewport Zoom Readout Badge -->
+                <Border Name="ZoomFactorBadge"
                         IsVisible="False"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        BorderBrush="Gray"
-                        BorderThickness="1"
-                        Margin="5">
-                    <Border.Background>
-                        <DrawingBrush TileMode="Tile" DestinationRect="0,0,20,20">
-                            <DrawingBrush.Drawing>
-                                <DrawingGroup>
-                                    <GeometryDrawing Brush="#E5E5E5" Geometry="M 0,0 L 20,0 L 20,20 L 0,20 Z" />
-                                    <GeometryDrawing Brush="#B3B3B3" Geometry="M 0,0 L 10,0 L 10,10 L 0,10 Z" />
-                                    <GeometryDrawing Brush="#B3B3B3" Geometry="M 10,10 L 20,10 L 20,20 L 10,20 Z" />
-                                </DrawingGroup>
-                            </DrawingBrush.Drawing>
-                        </DrawingBrush>
-                    </Border.Background>
-                    <Image Name="ImgDdsTexture" Stretch="None" />
+                        IsHitTestVisible="False"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Margin="8"
+                        Padding="7,3"
+                        Background="#D83E4637"
+                        BorderBrush="{StaticResource ClassicBorderLight}"
+                        BorderThickness="1">
+                    <TextBlock Text="Zoom: x1.0"
+                               Name="TbZoomFactor"
+                               FontFamily="{StaticResource ClassicMonoFont}"
+                               Foreground="{StaticResource ClassicAccent}"
+                               FontSize="11"
+                               IsVisible="False" />
+                </Border>
+
+                <!-- Bottom-Right Viewport Controls Hint Badge -->
+                <Border Name="ControlHintBadge"
+                        IsVisible="False"
+                        IsHitTestVisible="False"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="8"
+                        Padding="7,3"
+                        Background="#D83E4637"
+                        BorderBrush="{StaticResource ClassicBorderLight}"
+                        BorderThickness="1">
+                    <TextBlock Text="Mouse wheel: Zoom | Left click (Drag): Pan view | Middle click: Reset"
+                               Name="TbControlHint"
+                               Foreground="{StaticResource ClassicTextMuted}"
+                               FontSize="11"
+                               IsVisible="False" />
+                </Border>
+
+                <!-- Drag-and-Drop Target Overlay -->
+                <Border Name="DropOverlay"
+                        IsVisible="False"
+                        IsHitTestVisible="False"
+                        Background="#D92B3027"
+                        Padding="18">
+                    <Border BorderBrush="{StaticResource ClassicAccent}"
+                            BorderThickness="2"
+                            Background="#33C4B550">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                            <PathIcon Data="{StaticResource IconOpen}"
+                                      Width="28" Height="28"
+                                      Foreground="{StaticResource ClassicAccent}" />
+                            <TextBlock Text="DROP .DDS TEXTURE TO OPEN"
+                                       FontWeight="Bold"
+                                       FontSize="14"
+                                       Foreground="{StaticResource ClassicAccent}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Release mouse button to load image"
+                                       FontSize="11"
+                                       Foreground="{StaticResource ClassicText}"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
                 </Border>
             </Panel>
-            <TextBlock Text="Mouse wheel: Zoom | Left click (Drag): Pan view | Middle click: Reset"
-                       Name="TbControlHint"
-                       HorizontalAlignment="Right"
-                       VerticalAlignment="Bottom"
-                       Margin="10"
-                       Opacity="0.7"
-                       FontSize="11"
-                       IsHitTestVisible="False"
-                       IsVisible="False" />
-            <TextBlock Text="Zoom: x1.0"
-                       Name="TbZoomFactor"
-                       HorizontalAlignment="Left"
-                       VerticalAlignment="Bottom"
-                       Margin="10"
-                       Opacity="0.7"
-                       FontSize="11"
-                       IsHitTestVisible="False"
-                       IsVisible="False" />
-        </Panel>
+        </ContentControl>
     </DockPanel>
 </Window>

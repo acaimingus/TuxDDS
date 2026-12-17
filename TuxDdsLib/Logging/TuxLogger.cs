@@ -10,6 +10,20 @@ public class TuxLogger : ILogger
         "TuxDds",
         "TuxDds.log");
 
+    /// <summary>
+    /// Reads the log file with FileShare.ReadWrite so reading succeeds on Windows while TuxLoggerProvider keeps it open.
+    /// </summary>
+    public static string ReadLogFile()
+    {
+        using var fileStream = new FileStream(
+            LogFilePath,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite);
+        using var reader = new StreamReader(fileStream);
+        return reader.ReadToEnd();
+    }
+
     private readonly Action<string>? _uiLogCallback;
     private readonly string _categoryName;
     private readonly StreamWriter _streamWriter;

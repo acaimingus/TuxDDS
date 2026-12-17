@@ -13,9 +13,10 @@ internal class Program
     internal static int Main(string[] args)
     {
         // Create the logger
+        using var loggerProvider = new TuxLoggerProvider();
         using var loggerFactory = LoggerFactory.Create(builder =>
         {
-            builder.AddProvider(new TuxLoggerProvider());
+            builder.AddProvider(loggerProvider);
         });
         _logger = loggerFactory.CreateLogger<Program>();
 
@@ -570,7 +571,7 @@ internal class Program
         }
 
         _logger?.LogInformation("Displayed log file contents from '{LogFilePath}'.", TuxLogger.LogFilePath);
-        Console.WriteLine(File.ReadAllText(TuxLogger.LogFilePath));
+        Console.WriteLine(TuxLogger.ReadLogFile());
         return 0;
     }
 

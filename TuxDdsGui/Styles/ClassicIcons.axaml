@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Crisp 16x16 vector icons for toolbar and dialogs -->
+    <StreamGeometry x:Key="IconOpen">M 2,3 L 7,3 L 9,5 L 14,5 L 14,13 L 2,13 Z M 3,6 L 13,6 L 13,12 L 3,12 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconExport">M 3,2 L 10,2 L 13,5 L 13,14 L 3,14 Z M 5,4 L 5,7 L 10,7 L 10,4 Z M 5,9 L 5,13 L 11,13 L 11,9 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconBatch">M 2,2 L 10,2 L 10,10 L 2,10 Z M 4,4 L 4,8 L 8,8 L 8,4 Z M 11,5 L 14,5 L 14,14 L 5,14 L 5,11 L 7,11 L 7,12 L 12,12 L 12,7 L 11,7 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconLog">M 2,2 L 14,2 L 14,14 L 2,14 Z M 4,5 L 6,7 L 4,9 L 5,10 L 8,7 L 5,4 Z M 8,10 L 12,10 L 12,11 L 8,11 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconAbout">M 8,2 C 4.7,2 2,4.7 2,8 C 2,11.3 4.7,14 8,14 C 11.3,14 14,11.3 14,8 C 14,4.7 11.3,2 8,2 Z M 7,5 L 9,5 L 9,6.5 L 7,6.5 Z M 7,7.5 L 9,7.5 L 9,11.5 L 7,11.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconZoomIn">M 7,3 L 9,3 L 9,7 L 13,7 L 13,9 L 9,9 L 9,13 L 7,13 L 7,9 L 3,9 L 3,7 L 7,7 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconZoomOut">M 3,7 L 13,7 L 13,9 L 3,9 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconZoomFit">M 2,2 L 6,2 L 6,4 L 4,4 L 4,6 L 2,6 Z M 10,2 L 14,2 L 14,6 L 12,6 L 12,4 L 10,4 Z M 2,10 L 4,10 L 4,12 L 6,12 L 6,14 L 2,14 Z M 12,10 L 14,10 L 14,14 L 10,14 L 10,12 L 12,12 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconCheckerboard">M 2,2 L 14,2 L 14,14 L 2,14 Z M 3,3 L 3,8 L 8,8 L 8,3 Z M 8,8 L 8,13 L 13,13 L 13,8 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPixelGrid">M 2,2 L 6,2 L 6,6 L 2,6 Z M 10,2 L 14,2 L 14,6 L 10,6 Z M 6,6 L 10,6 L 10,10 L 6,10 Z M 2,10 L 6,10 L 6,14 L 2,14 Z M 10,10 L 14,10 L 14,14 L 10,14 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconRefresh">M 8,2 C 11.3,2 14,4.7 14,8 L 12,8 C 12,5.8 10.2,4 8,4 C 6.6,4 5.4,4.7 4.7,5.8 L 7,7 L 2,7 L 2,2 L 3.5,3.5 C 4.6,2.5 6.2,2 8,2 Z M 4,8 C 4,10.2 5.8,12 8,12 C 9.4,12 10.6,11.3 11.3,10.2 L 9,9 L 14,9 L 14,14 L 12.5,12.5 C 11.4,13.5 9.8,14 8,14 C 4.7,14 2,11.3 2,8 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconCopy">M 5,2 L 14,2 L 14,11 L 11,11 L 11,14 L 2,14 L 2,5 L 5,5 Z M 7,4 L 7,5 L 11,5 L 11,9 L 12,9 L 12,4 Z M 4,7 L 4,12 L 9,12 L 9,7 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconFolder">M 2,4 L 6.5,4 L 8,5.5 L 14,5.5 L 14,12.5 L 2,12.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconImage">M 2,3 L 14,3 L 14,13 L 2,13 Z M 3.5,4.5 L 3.5,11.5 L 12.5,11.5 L 12.5,4.5 Z M 5.5,6.5 C 6.1,6.5 6.5,6.9 6.5,7.5 C 6.5,8.1 6.1,8.5 5.5,8.5 C 4.9,8.5 4.5,8.1 4.5,7.5 C 4.5,6.9 4.9,6.5 5.5,6.5 Z M 4.5,10.5 L 7.2,8 L 9.2,9.8 L 10.6,8.5 L 12,10.5 Z</StreamGeometry>
+</ResourceDictionary>
