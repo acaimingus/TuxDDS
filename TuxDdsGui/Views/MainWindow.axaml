@@ -14,35 +14,7 @@
              Top Chrome: Classic Menu Bar & Action Toolbar
              ================================================================ -->
         <StackPanel DockPanel.Dock="Top">
-            <Menu>
-                <MenuItem Header="_File">
-                    <MenuItem Header="_Open DDS..." Name="MiOpenDdsImage" InputGesture="Ctrl+O" Click="OnMiOpenDdsImageClick" />
-                    <MenuItem Header="_Export">
-                        <MenuItem Header="Export as _PNG..." Name="MiExportToPng" Click="OnMiExportToPngClick" />
-                        <MenuItem Header="Export as _JPG..." Name="MiExportToJpg" Click="OnMiExportToJpgClick" />
-                    </MenuItem>
-                    <Separator />
-                    <MenuItem Header="E_xit" Name="MiExit" Click="OnMiExitClick" />
-                </MenuItem>
-                <MenuItem Header="_View">
-                    <MenuItem Header="Zoom _In" Click="OnZoomInClick" />
-                    <MenuItem Header="Zoom _Out" Click="OnZoomOutClick" />
-                    <MenuItem Header="_Reset Zoom (100%)" InputGesture="Ctrl+D0" Click="OnZoomResetClick" />
-                    <MenuItem Header="_Fit to Window" Click="OnZoomFitClick" />
-                    <Separator />
-                    <MenuItem Header="Background: _Checkerboard" Click="OnBgCheckerClick" />
-                    <MenuItem Header="Background: _Dark" Click="OnBgDarkClick" />
-                    <MenuItem Header="Background: _Light" Click="OnBgLightClick" />
-                </MenuItem>
-                <MenuItem Header="_Tools">
-                    <MenuItem Header="_Batch Convert..." Name="MiBatchConvert" InputGesture="Ctrl+B" Click="OnMiBatchConvertClick" />
-                    <MenuItem Header="View _Log..." Name="MiLog" InputGesture="Ctrl+L" Click="OnMiLogClick" />
-                </MenuItem>
-                <MenuItem Header="_Help">
-                    <MenuItem Header="_About TuxDDS..." Name="MiAbout" InputGesture="F1" Click="OnMiAboutClick" />
-                </MenuItem>
-            </Menu>
-
+			
             <Border Classes="classic-hsep" />
 
             <!-- Classic Action Toolbar -->
