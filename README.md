@@ -74,6 +74,22 @@ bash Packaging/Linux/install-thumbnailer.sh --user --publish
 sudo bash Packaging/Linux/install-thumbnailer.sh --system --uninstall
 ```
 
+## Linux Desktop Entry & Default `.dds` Handler
+
+TuxDDS also includes a freedesktop.org desktop entry ([Packaging/Linux/tuxdds.desktop](Packaging/Linux/tuxdds.desktop)) and installer script ([Packaging/Linux/install-desktop.sh](Packaging/Linux/install-desktop.sh)) so `.dds` files open directly in `tuxdds-gui` on double-click:
+
+```bash
+# Per-user install + register TuxDDS as the default handler for .dds files:
+bash Packaging/Linux/install-desktop.sh --user --publish --set-default
+
+# Or system-wide install, followed by setting the per-user default:
+sudo bash Packaging/Linux/install-desktop.sh --system --publish
+xdg-mime default tuxdds.desktop image/x-dds image/vnd-ms.dds image/dds
+
+# Uninstall:
+bash Packaging/Linux/install-desktop.sh --user --uninstall
+```
+
 ## Building & Running Unit Tests
 
 `dotnet build` and `dotnet test` automatically build the native `DirectXTexWrapper` library for your current OS (Linux `.so` / Windows `.dll`) when it is missing or its C++ sources change (see [TuxDdsLib/DirectXTexWrapper/BUILD.md](TuxDdsLib/DirectXTexWrapper/BUILD.md) for prerequisites and MSBuild options):

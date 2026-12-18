@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TuxDDS
+GenericName=DDS Texture Viewer
+Comment=DirectDraw Surface (.dds) Viewer and Batch Converter
+Exec=tuxdds-gui %f
+Icon=tuxdds
+Terminal=false
+Categories=Graphics;Viewer;2DGraphics;
+MimeType=image/x-dds;image/vnd-ms.dds;image/dds;
+StartupWMClass=tuxdds-gui

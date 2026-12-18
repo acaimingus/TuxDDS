@@ -279,6 +279,41 @@ public class GuiHeadlessTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void MainWindow_TryLoadInitialFileFromArgs_LoadsLocalPathAndFileUri()
+    {
+        var window = new MainWindow();
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        try
+        {
+            Assert.False(window.TryLoadInitialFileFromArgs([]));
+            Assert.True(window.LblNoImage.IsVisible);
+
+            var ddsPath = _temp.GetFilePath("startup_tex.dds");
+            DdsTestDataGenerator.CreateRgba8Dds(ddsPath, width: 12, height: 6);
+
+            Assert.True(window.TryLoadInitialFileFromArgs([ddsPath]));
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("TuxDDS - startup_tex.dds", window.Title);
+            Assert.Equal("12 x 6 px", window.TbMetaDimensions.Text);
+
+            var uriDdsPath = _temp.GetFilePath("uri_tex.dds");
+            DdsTestDataGenerator.CreateRgba8Dds(uriDdsPath, width: 4, height: 4);
+            var fileUri = new Uri(uriDdsPath).AbsoluteUri;
+
+            Assert.True(window.TryLoadInitialFileFromArgs([fileUri]));
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("TuxDDS - uri_tex.dds", window.Title);
+            Assert.Equal("4 x 4 px", window.TbMetaDimensions.Text);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void LogWindow_FiltersByLevelAndSearchQuery()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(TuxLogger.LogFilePath)!);

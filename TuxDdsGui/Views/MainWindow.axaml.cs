@@ -149,11 +149,30 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Loads a DDS texture directly from a local file path (used by drag-and-drop and tests).
+    /// Loads a DDS texture directly from a local file path (used by drag-and-drop, startup arguments, and tests).
     /// </summary>
     internal bool LoadDdsFromPath(string filePath)
     {
         return _mainWindowController.LoadDdsFile(filePath, DisplayDdsImage, SetWindowTitle, UpdateTextureMetadata);
+    }
+
+    /// <summary>
+    /// Inspects startup CLI arguments (e.g. from OS "Open with..." or freedesktop .desktop %f/%u)
+    /// and loads the first file argument if present.
+    /// </summary>
+    internal bool TryLoadInitialFileFromArgs(string[] args)
+    {
+        var candidate = args.FirstOrDefault(arg => !string.IsNullOrWhiteSpace(arg));
+        if (string.IsNullOrWhiteSpace(candidate))
+        {
+            return false;
+        }
+
+        var resolvedPath = Uri.TryCreate(candidate, UriKind.Absolute, out var uri) && uri.IsFile
+            ? uri.LocalPath
+            : candidate;
+
+        return LoadDdsFromPath(resolvedPath);
     }
 
     /// <summary>
