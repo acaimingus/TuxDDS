@@ -34,6 +34,7 @@ riderModule.iml
 *.userosscache
 *.sln.docstates
 
-# Exclude OS-specific files
+# Exclude OS-specific and packaging artifacts
 Thumbs.db
 Desktop.ini
+*.deb
