@@ -58,7 +58,7 @@
                                        VerticalAlignment="Bottom"
                                        Margin="0,0,0,2" />
                         </StackPanel>
-                        <TextBlock Text="DirectDraw Surface (.dds) Viewer &amp; Batch Converter"
+                        <TextBlock Text="DirectDraw Surface (.dds) Viewer, Thumbnailer &amp; (Batch) Converter"
                                    FontSize="11"
                                    Foreground="{StaticResource ClassicText}" />
                         <TextBlock Name="TbCopyright"

@@ -2,7 +2,7 @@
 Type=Application
 Name=TuxDDS
 GenericName=DDS Texture Viewer
-Comment=DirectDraw Surface (.dds) Viewer and Batch Converter
+Comment=DirectDraw Surface (.dds) Viewer, Thumbnailer and (Batch) Converter
 Exec=tuxdds-gui %f
 Icon=tuxdds
 Terminal=false
