@@ -152,10 +152,10 @@ else
 fi
 
 # Render DEBIAN/control from Packaging/Linux/Debian/DEBIAN/control.in
-sed -e "s|@VERSION@|$VERSION|g" \
-    -e "s|@ARCH@|$ARCH|g" \
-    -e "s|@INSTALLED_SIZE@|$INSTALLED_SIZE|g" \
-    -e "s|@DEPENDS@|$DEPENDS|g" \
+sed -e "s#@VERSION@#$VERSION#g" \
+    -e "s#@ARCH@#$ARCH#g" \
+    -e "s#@INSTALLED_SIZE@#$INSTALLED_SIZE#g" \
+    -e "s#@DEPENDS@#$DEPENDS#g" \
     "$SCRIPT_DIR/DEBIAN/control.in" > "$DEBIAN_DIR/control"
 chmod 0644 "$DEBIAN_DIR/control"
 
