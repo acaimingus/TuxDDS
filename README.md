@@ -2,7 +2,6 @@
 
 ## TODO
 
-- Adjust code to styleguide
 - Create README
 
 ## CLI Usage
@@ -93,26 +92,6 @@ bash Packaging/Linux/install.sh --user --set-default
 sudo bash Packaging/Linux/install.sh --system --uninstall
 ```
 
-## Building & Running Unit Tests
-
-`dotnet build` and `dotnet test` automatically build the native `DirectXTexWrapper` library for your current OS (Linux `.so` / Windows `.dll`) when it is missing or its C++ sources change (see [TuxDdsLib/DirectXTexWrapper/BUILD.md](TuxDdsLib/DirectXTexWrapper/BUILD.md) for prerequisites and MSBuild options):
-
-```bash
-dotnet test TuxDDS.sln
-```
-
-To build the native wrapper standalone and also run the C++ unit tests (`ctest`):
-
-```bash
-# Linux (builds libDirectXTexWrapper.so and runs C++ unit tests)
-./Scripts/build-native.sh
-```
-
-```powershell
-# Windows (builds DirectXTexWrapper.dll and runs C++ unit tests)
-.\Scripts\build-native.ps1
-```
-
 ## Supported DDS Formats
 
 These file formats have been tested and work as expected.
@@ -193,3 +172,52 @@ These file formats have been tested and work as expected.
 - Y410
 - Y416
 - YUY2
+
+## Building & Running Unit Tests
+
+`dotnet build` and `dotnet test` automatically build the native `DirectXTexWrapper` library for your current OS (Linux `.so` / Windows `.dll`) when it is missing or its C++ sources change (see [TuxDdsLib/DirectXTexWrapper/BUILD.md](TuxDdsLib/DirectXTexWrapper/BUILD.md) for prerequisites and MSBuild options):
+
+```bash
+dotnet test TuxDDS.sln
+```
+
+To build the native wrapper standalone and also run the C++ unit tests (`ctest`):
+
+```bash
+# Linux (builds libDirectXTexWrapper.so and runs C++ unit tests)
+./Scripts/build-native.sh
+```
+
+```powershell
+# Windows (builds DirectXTexWrapper.dll and runs C++ unit tests)
+.\Scripts\build-native.ps1
+```
+
+## Contributing
+
+Contributions, bug reports, and feature requests are welcome!
+
+### How to Contribute
+
+1. **Reporting Issues:** Use the provided [issue templates](.github/ISSUE_TEMPLATE) when opening a bug report, feature request, or general issue, and include steps to reproduce or DDS format details (`tuxdds info <file.dds>`) where applicable.
+2. **Submitting Changes:**
+   - Fork the repository and create a new branch from `main`.
+   - Keep your changes focused and follow the [Coding Style](#coding-style) guidelines below.
+   - Add or update unit tests where appropriate (`TuxDdsTests` for C# / Avalonia, `DirectXTexWrapperTests.cpp` for C++).
+   - Verify that all tests pass before opening a Pull Request:
+     - Run `dotnet test TuxDDS.sln` for the .NET solution.
+     - If you modified files in `TuxDdsLib/DirectXTexWrapper`, also build and run the C++ tests via `./Scripts/build-native.sh` (Linux) or `.\Scripts\build-native.ps1` (Windows).
+
+### Coding Style
+
+#### C# / .NET (`TuxDdsLib`, `TuxDdsCli`, `TuxDdsGui`, `TuxDdsTests`)
+
+- **Guidelines:** Follows the official [Microsoft C# Coding Conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions).
+- **Formatting:** Defined in the root [`.editorconfig`](.editorconfig) (4-space indentation, `LF` line endings, Allman braces, file-scoped namespaces, `System.*` usings first and sorted alphabetically, `_camelCase` private fields). It is picked up automatically by Visual Studio, JetBrains Rider, and VS Code, or can be applied via `dotnet format TuxDDS.sln`.
+
+#### C++ (`TuxDdsLib/DirectXTexWrapper`)
+
+- **Guidelines:** Aims to conform with the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines). Reference them if you are in doubt about design or style decisions.
+- **Formatting:** Uses the **Microsoft** style defined in [`TuxDdsLib/DirectXTexWrapper/.clang-format`](TuxDdsLib/DirectXTexWrapper/.clang-format). Please format C++ contributions using `clang-format` with this configuration.
+- **Headers & Documentation:** Keep the MIT license header comment at the top of C++ files and Doxygen-style `///` comments (`@param`, `@return`) on exported C API functions.
+
