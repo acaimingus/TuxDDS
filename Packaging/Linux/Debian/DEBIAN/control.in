@@ -1,0 +1,15 @@
+Package: tuxdds
+Version: @VERSION@
+Section: graphics
+Priority: optional
+Architecture: @ARCH@
+Maintainer: Adam Martula
+Installed-Size: @INSTALLED_SIZE@
+Depends: @DEPENDS@
+Description: DirectDraw Surface (.dds) texture viewer, converter, and thumbnailer
+ TuxDDS is a cross-platform DirectDraw Surface (.dds) image viewer and batch
+ converter powered by DirectXTex and Avalonia UI.
+ .
+ This package includes the graphical viewer (tuxdds-gui), the command-line
+ utility (tuxdds), desktop integration, and a freedesktop.org thumbnailer for
+ .dds textures in Linux file managers.

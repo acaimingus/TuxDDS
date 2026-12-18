@@ -59,35 +59,38 @@ tuxdds thumbnail <input.dds> <output.png> [size]
 - `[size]`: Maximum width/height in pixels (optional, default: `256`; smaller textures are not upscaled).
 - Does not touch `$HOME` or the application log file, making it safe inside desktop sandboxes such as GNOME Nautilus (`bwrap`).
 
-## Linux Thumbnailer (freedesktop.org)
+## Linux Packaging & Installation
 
-TuxDDS includes a freedesktop.org thumbnailer entry ([Packaging/Linux/tuxdds.thumbnailer](Packaging/Linux/tuxdds.thumbnailer)) and installer script ([Packaging/Linux/install-thumbnailer.sh](Packaging/Linux/install-thumbnailer.sh)) for Linux file managers (GNOME Files / Nautilus, Thunar, Nemo, Caja, PCManFM, etc.):
+TuxDDS installs as a single unified Linux package containing the GUI (`tuxdds-gui`), CLI (`tuxdds`), shared native `libDirectXTexWrapper.so`, freedesktop `.desktop` entry ([Packaging/Linux/tuxdds.desktop](Packaging/Linux/tuxdds.desktop)), application icon, and `.dds` file-manager thumbnailer ([Packaging/Linux/tuxdds.thumbnailer](Packaging/Linux/tuxdds.thumbnailer)). See [Packaging/PACKAGING.md](Packaging/PACKAGING.md) for full details.
+
+### Debian / Ubuntu (`.deb` Package)
+
+```bash
+# Build a self-contained tuxdds_<version>_amd64.deb (no .NET runtime required on target machines):
+bash Packaging/Linux/Debian/build-deb.sh
+
+# Install the package:
+sudo apt install ./Packaging/Linux/Debian/out/tuxdds_1.0.0_amd64.deb
+
+# Optional: set TuxDDS as the default application for .dds files (run without sudo):
+xdg-mime default tuxdds.desktop image/x-dds image/vnd-ms.dds image/dds
+
+# Remove cleanly:
+sudo apt remove tuxdds
+```
+
+### Generic Linux Installer (Other Distros / Direct Install)
 
 ```bash
 # System-wide install (recommended, especially for GNOME Files / Nautilus bubblewrap sandbox):
-sudo bash Packaging/Linux/install-thumbnailer.sh --system --publish
-
-# Per-user install (~/.local/share/thumbnailers, works for Thunar / Nemo / Caja / PCManFM):
-bash Packaging/Linux/install-thumbnailer.sh --user --publish
-
-# Uninstall:
-sudo bash Packaging/Linux/install-thumbnailer.sh --system --uninstall
-```
-
-## Linux Desktop Entry & Default `.dds` Handler
-
-TuxDDS also includes a freedesktop.org desktop entry ([Packaging/Linux/tuxdds.desktop](Packaging/Linux/tuxdds.desktop)) and installer script ([Packaging/Linux/install-desktop.sh](Packaging/Linux/install-desktop.sh)) so `.dds` files open directly in `tuxdds-gui` on double-click:
-
-```bash
-# Per-user install + register TuxDDS as the default handler for .dds files:
-bash Packaging/Linux/install-desktop.sh --user --publish --set-default
-
-# Or system-wide install, followed by setting the per-user default:
-sudo bash Packaging/Linux/install-desktop.sh --system --publish
+sudo bash Packaging/Linux/install.sh --system
 xdg-mime default tuxdds.desktop image/x-dds image/vnd-ms.dds image/dds
 
+# Or per-user install under ~/.local:
+bash Packaging/Linux/install.sh --user --set-default
+
 # Uninstall:
-bash Packaging/Linux/install-desktop.sh --user --uninstall
+sudo bash Packaging/Linux/install.sh --system --uninstall
 ```
 
 ## Building & Running Unit Tests
