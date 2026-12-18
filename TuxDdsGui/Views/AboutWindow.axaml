@@ -51,7 +51,6 @@
                                        FontWeight="Bold"
                                        Foreground="{StaticResource ClassicAccent}" />
                             <TextBlock Name="TbVersion"
-                                       Text="v1.0.0"
                                        FontFamily="{StaticResource ClassicMonoFont}"
                                        FontSize="12"
                                        Foreground="{StaticResource ClassicTextMuted}"
@@ -62,7 +61,6 @@
                                    FontSize="11"
                                    Foreground="{StaticResource ClassicText}" />
                         <TextBlock Name="TbCopyright"
-                                   Text="Copyright (c) 2026 Adam Martula"
                                    FontSize="11"
                                    Foreground="{StaticResource ClassicTextMuted}" />
                     </StackPanel>

@@ -12,7 +12,10 @@ public partial class AboutWindow : Window
         InitializeComponent();
 
         var assembly = Assembly.GetExecutingAssembly();
-        var version = assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+        var infoVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        var version = !string.IsNullOrWhiteSpace(infoVersion)
+            ? infoVersion.Split('+')[0]
+            : assembly.GetName().Version?.ToString(3) ?? "unknown";
         var copyright = assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? string.Empty;
 
         TbVersion.Text = $"v{version}";

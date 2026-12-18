@@ -43,11 +43,11 @@ The resulting package is written to `Packaging/Linux/Debian/out/tuxdds_<version>
 
 ```bash
 # Inspect package metadata and contents:
-dpkg-deb -I Packaging/Linux/Debian/out/tuxdds_1.0.0_amd64.deb
-dpkg-deb -c Packaging/Linux/Debian/out/tuxdds_1.0.0_amd64.deb
+dpkg-deb -I Packaging/Linux/Debian/out/tuxdds_*_amd64.deb
+dpkg-deb -c Packaging/Linux/Debian/out/tuxdds_*_amd64.deb
 
 # Install:
-sudo apt install ./Packaging/Linux/Debian/out/tuxdds_1.0.0_amd64.deb
+sudo apt install ./Packaging/Linux/Debian/out/tuxdds_*_amd64.deb
 
 # Optional: set TuxDDS as the default handler for .dds files (run without sudo):
 xdg-mime default tuxdds.desktop image/x-dds image/vnd-ms.dds image/dds

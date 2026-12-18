@@ -66,7 +66,10 @@ if [[ -z "$VERSION" ]]; then
     if [[ -f "$PROPS_FILE" ]]; then
         VERSION="$(sed -n 's|.*<Version>\([^<]*\)</Version>.*|\1|p' "$PROPS_FILE" | head -n 1)"
     fi
-    VERSION="${VERSION:-1.0.0}"
+    if [[ -z "$VERSION" ]]; then
+        echo "Error: Could not read <Version> from '$PROPS_FILE'. Pass --version explicitly." >&2
+        exit 1
+    fi
 fi
 
 STAGE_DIR="$(mktemp -d)"

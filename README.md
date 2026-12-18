@@ -70,7 +70,7 @@ TuxDDS installs as a single unified Linux package containing the GUI (`tuxdds-gu
 bash Packaging/Linux/Debian/build-deb.sh
 
 # Install the package:
-sudo apt install ./Packaging/Linux/Debian/out/tuxdds_1.0.0_amd64.deb
+sudo apt install ./Packaging/Linux/Debian/out/tuxdds_*_amd64.deb
 
 # Optional: set TuxDDS as the default application for .dds files (run without sudo):
 xdg-mime default tuxdds.desktop image/x-dds image/vnd-ms.dds image/dds
