@@ -19,10 +19,9 @@ for arg in "$@"; do
     esac
 done
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-WRAPPER_DIR="$REPO_ROOT/TuxDdsLib/DirectXTexWrapper"
-OUTPUT_LIB_DIR="$REPO_ROOT/TuxDdsLib/lib/linux-x64"
+WRAPPER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIB_PROJECT_DIR="$(cd "$WRAPPER_DIR/.." && pwd)"
+OUTPUT_LIB_DIR="$LIB_PROJECT_DIR/lib/linux-x64"
 
 if [[ -z "${VCPKG_ROOT:-}" || ! -f "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" ]]; then
     for candidate in "$HOME/source/vcpkg" "$HOME/vcpkg"; do

@@ -53,10 +53,10 @@
         <Message Importance="high" Text="Building native DirectXTexWrapper library..." />
 
         <Exec Condition="$([MSBuild]::IsOSPlatform('Windows'))"
-              Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\Scripts\build-native.ps1&quot; -Configuration $(NativeConfiguration) $(_SkipTestsFlagWin)" />
+              Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\DirectXTexWrapper\build-native.ps1&quot; -Configuration $(NativeConfiguration) $(_SkipTestsFlagWin)" />
 
         <Exec Condition="$([MSBuild]::IsOSPlatform('Linux'))"
-              Command="bash &quot;$(MSBuildProjectDirectory)/../Scripts/build-native.sh&quot; $(_SkipTestsFlagLinux)" />
+              Command="bash &quot;$(MSBuildProjectDirectory)/DirectXTexWrapper/build-native.sh&quot; $(_SkipTestsFlagLinux)" />
     </Target>
 
     <Target Name="IncludeNativeDirectXTexWrapper"

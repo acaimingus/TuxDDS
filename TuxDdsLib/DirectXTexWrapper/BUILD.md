@@ -14,7 +14,7 @@ Dependencies (`directxtex`, `magic-enum`, and `gtest` for C++ unit tests) are de
 
 ## Automatic Build via `dotnet build` / `dotnet test`
 
-`TuxDdsLib.csproj` automatically invokes the platform-appropriate build script (`Scripts/build-native.sh` on Linux, `Scripts/build-native.ps1` on Windows) whenever the native library is missing or any C++/CMake input file has changed:
+`TuxDdsLib.csproj` automatically invokes the platform-appropriate build script (`TuxDdsLib/DirectXTexWrapper/build-native.sh` on Linux, `TuxDdsLib/DirectXTexWrapper/build-native.ps1` on Windows) whenever the native library is missing or any C++/CMake input file has changed:
 
 ```bash
 dotnet build TuxDDS.sln
@@ -33,7 +33,7 @@ From the repository root:
 ### Linux (builds `libDirectXTexWrapper.so`)
 
 ```bash
-./Scripts/build-native.sh
+./TuxDdsLib/DirectXTexWrapper/build-native.sh
 ```
 
 This configures and builds the `linux-x64` CMake preset, runs the C++ unit tests via `ctest`, and copies the result to `TuxDdsLib/lib/linux-x64/libDirectXTexWrapper.so`. Pass `--skip-tests` to skip building/running C++ tests.
@@ -41,7 +41,7 @@ This configures and builds the `linux-x64` CMake preset, runs the C++ unit tests
 ### Windows (builds `DirectXTexWrapper.dll`)
 
 ```powershell
-.\Scripts\build-native.ps1
+.\TuxDdsLib\DirectXTexWrapper\build-native.ps1
 ```
 
 This configures and builds the `win-x64` CMake preset (using `x64-windows-static-md` so no extra vcpkg DLLs are needed), runs the C++ unit tests via `ctest`, and copies the result to `TuxDdsLib\lib\win-x64\DirectXTexWrapper.dll`. Pass `-SkipTests` to skip C++ tests.

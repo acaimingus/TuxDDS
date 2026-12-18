@@ -185,12 +185,12 @@ To build the native wrapper standalone and also run the C++ unit tests (`ctest`)
 
 ```bash
 # Linux (builds libDirectXTexWrapper.so and runs C++ unit tests)
-./Scripts/build-native.sh
+./TuxDdsLib/DirectXTexWrapper/build-native.sh
 ```
 
 ```powershell
 # Windows (builds DirectXTexWrapper.dll and runs C++ unit tests)
-.\Scripts\build-native.ps1
+.\TuxDdsLib\DirectXTexWrapper\build-native.ps1
 ```
 
 ## Contributing
@@ -206,7 +206,7 @@ Contributions, bug reports, and feature requests are welcome!
    - Add or update unit tests where appropriate (`TuxDdsTests` for C# / Avalonia, `DirectXTexWrapperTests.cpp` for C++).
    - Verify that all tests pass before opening a Pull Request:
      - Run `dotnet test TuxDDS.sln` for the .NET solution.
-     - If you modified files in `TuxDdsLib/DirectXTexWrapper`, also build and run the C++ tests via `./Scripts/build-native.sh` (Linux) or `.\Scripts\build-native.ps1` (Windows).
+     - If you modified files in `TuxDdsLib/DirectXTexWrapper`, also build and run the C++ tests via `./TuxDdsLib/DirectXTexWrapper/build-native.sh` (Linux) or `.\TuxDdsLib\DirectXTexWrapper\build-native.ps1` (Windows).
 
 ### Coding Style
 

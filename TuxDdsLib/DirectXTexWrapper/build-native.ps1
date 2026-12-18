@@ -8,9 +8,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$repoRoot = Split-Path -Parent $PSScriptRoot
-$wrapperDir = Join-Path $repoRoot "TuxDdsLib\DirectXTexWrapper"
-$outputLibDir = Join-Path $repoRoot "TuxDdsLib\lib\win-x64"
+$wrapperDir = $PSScriptRoot
+$libProjectDir = Split-Path -Parent $wrapperDir
+$outputLibDir = Join-Path $libProjectDir "lib\win-x64"
 
 function Find-VisualStudioInstall {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
