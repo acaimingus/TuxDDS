@@ -108,6 +108,20 @@ Write-Host "Using CMake:      $cmakeExe"
 Write-Host "Using VCPKG_ROOT: $env:VCPKG_ROOT"
 Write-Host "Configuration:    $Configuration"
 
+# Self-heal stale CMakeCache.txt when Visual Studio updates its MSVC toolset version/path
+$buildDir = Join-Path $wrapperDir "build\win-x64"
+$cmakeCache = Join-Path $buildDir "CMakeCache.txt"
+if (Test-Path $cmakeCache) {
+    $cachedCompilerLine = Select-String -Path $cmakeCache -Pattern '^CMAKE_CXX_COMPILER:FILEPATH=(.+)$' | Select-Object -First 1
+    if ($cachedCompilerLine) {
+        $cachedCompiler = $cachedCompilerLine.Matches[0].Groups[1].Value.Trim()
+        if ($cachedCompiler -and -not (Test-Path $cachedCompiler)) {
+            Write-Host "Cached C++ compiler '$cachedCompiler' no longer exists (Visual Studio update detected). Clearing stale CMake build cache..."
+            Remove-Item -Path $buildDir -Recurse -Force
+        }
+    }
+}
+
 Push-Location $wrapperDir
 try {
     $configureArgs = @("--preset", "win-x64")
