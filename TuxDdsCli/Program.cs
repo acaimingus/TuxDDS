@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using TuxDDSLib.Dds;
 using TuxDdsLib.Export;
 using TuxDdsLib.Logging;
@@ -12,13 +13,18 @@ internal class Program
 
     internal static int Main(string[] args)
     {
-        // Create the logger
-        using var loggerProvider = new TuxLoggerProvider();
-        using var loggerFactory = LoggerFactory.Create(builder =>
-        {
-            builder.AddProvider(loggerProvider);
-        });
-        _logger = loggerFactory.CreateLogger<Program>();
+        // Thumbnail generation runs inside restricted desktop sandboxes (e.g. GNOME bwrap) where $HOME may be
+        // read-only, so bypass file logging completely for the 'thumbnail' command.
+        var isThumbnailCommand = args.Length > 0 && args[0].Equals("thumbnail", StringComparison.OrdinalIgnoreCase);
+
+        using var loggerProvider = isThumbnailCommand ? null : new TuxLoggerProvider();
+        using var loggerFactory = isThumbnailCommand
+            ? null
+            : LoggerFactory.Create(builder =>
+            {
+                builder.AddProvider(loggerProvider!);
+            });
+        _logger = loggerFactory?.CreateLogger<Program>() ?? NullLogger<Program>.Instance;
 
         // Check if the user did not specify any arguments
         if (args.Length <= 0)
@@ -37,6 +43,8 @@ internal class Program
                 return ConvertImage(args[1..]);
             case "batch":
                 return ConvertBatch(args[1..]);
+            case "thumbnail":
+                return GenerateThumbnail(args[1..]);
             case "log":
                 return ShowLog();
             case "about":
@@ -544,6 +552,59 @@ internal class Program
         return 0;
     }
 
+    private static int GenerateThumbnail(string[] args)
+    {
+        const string usage = "Usage: tuxdds thumbnail <input.dds> <output.png> [size]";
+
+        if (args.Length > 0 && args[0].ToLowerInvariant() is "-h" or "--help")
+        {
+            return ShowHelpInfo(["thumbnail"]);
+        }
+
+        if (args.Length < 2 || args.Length > 3)
+        {
+            Console.WriteLine($"Invalid arguments for 'thumbnail'. {usage}");
+            return 1;
+        }
+
+        var inputPath = ResolveLocalInputPath(args[0]);
+        var outputPath = args[1];
+
+        if (string.IsNullOrWhiteSpace(inputPath) || string.IsNullOrWhiteSpace(outputPath))
+        {
+            Console.WriteLine($"Input and output paths are required. {usage}");
+            return 1;
+        }
+
+        var maxSize = ThumbnailGenerator.DefaultThumbnailSize;
+        if (args.Length == 3 && (!int.TryParse(args[2], out maxSize) || maxSize <= 0))
+        {
+            Console.WriteLine($"Invalid thumbnail size '{args[2]}'. Size must be a positive integer. {usage}");
+            return 1;
+        }
+
+        if (!ThumbnailGenerator.GenerateThumbnail(inputPath, outputPath, maxSize, _logger))
+        {
+            Console.WriteLine($"Failed to generate thumbnail for '{inputPath}'.");
+            return 1;
+        }
+
+        return 0;
+    }
+
+    /// <summary>
+    /// Resolves either a local file path or a file:// URI (as passed by some freedesktop thumbnailers via %u).
+    /// </summary>
+    private static string ResolveLocalInputPath(string rawInput)
+    {
+        if (Uri.TryCreate(rawInput, UriKind.Absolute, out var uri) && uri.IsFile)
+        {
+            return uri.LocalPath;
+        }
+
+        return rawInput;
+    }
+
     private static bool TryParseExportFormat(string formatString, out ExportFormats format)
     {
         switch (formatString.Trim().ToLowerInvariant())
@@ -634,6 +695,18 @@ internal class Program
                     _logger?.LogInformation("Displayed help information for command 'batch'.");
                     return 0;
 
+                case "thumbnail":
+                    Console.WriteLine("Usage: tuxdds thumbnail <input.dds> <output.png> [size]");
+                    Console.WriteLine();
+                    Console.WriteLine("Generates a proportionally scaled PNG thumbnail from a DDS image (freedesktop.org thumbnailer compatible).");
+                    Console.WriteLine();
+                    Console.WriteLine("Arguments:");
+                    Console.WriteLine("  <input.dds>    Path or file:// URI to the source DDS image (required)");
+                    Console.WriteLine("  <output.png>   Destination file path for the PNG thumbnail (required)");
+                    Console.WriteLine($"  [size]         Maximum width/height in pixels (optional, default: {ThumbnailGenerator.DefaultThumbnailSize})");
+                    _logger?.LogInformation("Displayed help information for command 'thumbnail'.");
+                    return 0;
+
                 case "log":
                     Console.WriteLine("Usage: tuxdds log");
                     Console.WriteLine();
@@ -670,6 +743,7 @@ internal class Program
         Console.WriteLine("  info <file.dds>        Display metadata about a DDS image");
         Console.WriteLine("  convert [options]      Convert a single DDS image to PNG or JPG");
         Console.WriteLine("  batch [options]        Batch convert DDS images in a directory");
+        Console.WriteLine("  thumbnail <in> <out>   Generate a scaled PNG thumbnail for a DDS image");
         Console.WriteLine("  log                    Display the application log");
         Console.WriteLine("  about, version, -v     Show version and license information");
         Console.WriteLine("  help [command], -h     Show general help or help for a command");

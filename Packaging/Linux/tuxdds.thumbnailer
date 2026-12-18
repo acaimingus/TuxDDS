@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=tuxdds
+Exec=tuxdds thumbnail %i %o %s
+MimeType=image/x-dds;image/vnd-ms.dds;image/dds;

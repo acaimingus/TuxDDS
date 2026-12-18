@@ -2,7 +2,6 @@
 
 ## TODO
 
-- Add a thumbnailer
 - Adjust code to styleguide
 - Create README
 
@@ -19,6 +18,7 @@ tuxdds <command> [options]
 | `info <file.dds>` | Display metadata (dimensions, format, bits per pixel/color) of a DDS file |
 | `convert [options]` | Convert a single DDS file to PNG or JPG |
 | `batch [options]` | Batch convert DDS files inside a directory |
+| `thumbnail <in> <out> [size]` | Generate a proportionally scaled PNG thumbnail (freedesktop.org compatible) |
 | `log` | Print the TuxDDS log file |
 | `about`, `version`, `-v`, `--version` | Show version, copyright, and license information |
 | `help [command]`, `-h`, `--help` | Show general help or detailed options for a command |
@@ -47,6 +47,32 @@ tuxdds batch -i <input-dir> -o <output-dir> [-f png|jpg] [-r] [-k] [-a <suffix> 
 - `--keep-name`: Keep original file names (default).
 - `-a`, `--append <suffix>`: Append `-<suffix>` to exported file names (`<filename>-<suffix>.<ext>`).
 - `-n`, `--rename`, `--batch-rename <name>`: Rename exported files sequentially (`<name>-1.<ext>`, `<name>-2.<ext>`, ...).
+
+### Thumbnail Generation (`thumbnail`)
+
+```bash
+tuxdds thumbnail <input.dds> <output.png> [size]
+```
+
+- `<input.dds>`: Source DDS file path or `file://` URI (required).
+- `<output.png>`: Output path written directly as PNG without modifying the filename/extension (required).
+- `[size]`: Maximum width/height in pixels (optional, default: `256`; smaller textures are not upscaled).
+- Does not touch `$HOME` or the application log file, making it safe inside desktop sandboxes such as GNOME Nautilus (`bwrap`).
+
+## Linux Thumbnailer (freedesktop.org)
+
+TuxDDS includes a freedesktop.org thumbnailer entry ([Packaging/Linux/tuxdds.thumbnailer](Packaging/Linux/tuxdds.thumbnailer)) and installer script ([Packaging/Linux/install-thumbnailer.sh](Packaging/Linux/install-thumbnailer.sh)) for Linux file managers (GNOME Files / Nautilus, Thunar, Nemo, Caja, PCManFM, etc.):
+
+```bash
+# System-wide install (recommended, especially for GNOME Files / Nautilus bubblewrap sandbox):
+sudo bash Packaging/Linux/install-thumbnailer.sh --system --publish
+
+# Per-user install (~/.local/share/thumbnailers, works for Thunar / Nemo / Caja / PCManFM):
+bash Packaging/Linux/install-thumbnailer.sh --user --publish
+
+# Uninstall:
+sudo bash Packaging/Linux/install-thumbnailer.sh --system --uninstall
+```
 
 ## Building & Running Unit Tests
 

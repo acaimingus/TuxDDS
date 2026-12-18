@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using TuxDdsCli;
 using TuxDdsLib.Logging;
 using TuxDdsTests.Helpers;
@@ -79,6 +80,7 @@ public class CliProgramTests : IDisposable
     [InlineData(new[] { "help", "info" }, "Usage: tuxdds info <file.dds>")]
     [InlineData(new[] { "help", "convert" }, "Usage: tuxdds convert")]
     [InlineData(new[] { "help", "batch" }, "Usage: tuxdds batch")]
+    [InlineData(new[] { "help", "thumbnail" }, "Usage: tuxdds thumbnail")]
     [InlineData(new[] { "help", "log" }, "Usage: tuxdds log")]
     [InlineData(new[] { "help", "about" }, "Usage: tuxdds about")]
     [InlineData(new[] { "help", "version" }, "Usage: tuxdds about")]
@@ -86,6 +88,7 @@ public class CliProgramTests : IDisposable
     [InlineData(new[] { "info", "--help" }, "Usage: tuxdds info <file.dds>")]
     [InlineData(new[] { "convert", "-h" }, "Usage: tuxdds convert")]
     [InlineData(new[] { "batch", "--help" }, "Usage: tuxdds batch")]
+    [InlineData(new[] { "thumbnail", "--help" }, "Usage: tuxdds thumbnail")]
     public void Main_HelpTopics_Return0AndPrintExpectedHelp(string[] args, string expectedSubstring)
     {
         var (code, output) = RunCli(args);
@@ -270,5 +273,49 @@ public class CliProgramTests : IDisposable
 
         Assert.Equal(0, code);
         Assert.Contains("=== TuxDds.log ===", output);
+    }
+
+    [Fact]
+    public void Main_Thumbnail_ValidDdsAndFileUri_GeneratesScaledPngWithoutCreatingLogFile()
+    {
+        var ddsPath = DdsTestDataGenerator.CreateRgba8Dds(_temp.GetFilePath("wall.dds"), width: 32, height: 16);
+        var outPath = _temp.GetFilePath("thumb_out_tmp");
+
+        // Ensure log file does not exist beforehand and stays untouched (required for read-only desktop sandboxes)
+        Assert.False(File.Exists(TuxLogger.LogFilePath));
+
+        var (code, _) = RunCli("thumbnail", ddsPath, outPath, "16");
+
+        Assert.Equal(0, code);
+        Assert.True(File.Exists(outPath));
+        Assert.False(File.Exists(TuxLogger.LogFilePath));
+
+        var bytes = File.ReadAllBytes(outPath);
+        Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }, bytes[..8]);
+        Assert.Equal(16u, BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(16, 4)));
+        Assert.Equal(8u, BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(20, 4)));
+
+        // Also supports file:// URIs (e.g. %u) and default size when omitted
+        var uriOutPath = _temp.GetFilePath("thumb_from_uri.png");
+        var fileUri = new Uri(ddsPath).AbsoluteUri;
+        var (uriCode, _) = RunCli("thumbnail", fileUri, uriOutPath);
+
+        Assert.Equal(0, uriCode);
+        Assert.True(File.Exists(uriOutPath));
+    }
+
+    [Fact]
+    public void Main_Thumbnail_InvalidArgumentsAndMissingFile_Returns1()
+    {
+        var validDds = DdsTestDataGenerator.CreateRgba8Dds(_temp.GetFilePath("ok.dds"), 8, 8);
+        var outPath = _temp.GetFilePath("out.png");
+
+        Assert.Equal(1, RunCli("thumbnail").ExitCode);
+        Assert.Equal(1, RunCli("thumbnail", validDds).ExitCode);
+        Assert.Equal(1, RunCli("thumbnail", validDds, outPath, "0").ExitCode);
+        Assert.Equal(1, RunCli("thumbnail", validDds, outPath, "-16").ExitCode);
+        Assert.Equal(1, RunCli("thumbnail", validDds, outPath, "notanumber").ExitCode);
+        Assert.Equal(1, RunCli("thumbnail", validDds, outPath, "128", "extra").ExitCode);
+        Assert.Equal(1, RunCli("thumbnail", _temp.GetFilePath("missing.dds"), outPath, "128").ExitCode);
     }
 }
